@@ -3,452 +3,409 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f2f5fa;--card:#fff;--ink:#17202f;--muted:#6a7386;--line:#e5e9f1;--brand:#0e7c86;--brand2:#14a3a0;--navy:#15294d;
-  --red:#e5484d;--amber:#f0a020;--green:#1e9e6a;--blue:#2f6fde;--violet:#7c5cff;--shadow:0 1px 2px rgba(16,24,40,.06),0 6px 16px rgba(16,24,40,.07);--r:14px}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
-button{font:inherit;cursor:pointer}
-input,select,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcfe;color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:2px solid #b7e3e3;border-color:var(--brand)}
-label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin:12px 0 6px}
-.hide{display:none!important}
-/* login */
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(140deg,#0b4f56 0%,#0e7c86 45%,#15294d 100%)}
-.lbox{background:#fff;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:28px 24px;width:100%;max-width:380px}
-.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
-.lbox h1{font-size:22px;margin:14px 0 2px} .lbox p{color:var(--muted);margin:0 0 10px}
-.err{color:var(--red);font-size:12.5px;font-weight:600;margin-top:6px;min-height:16px}
-.inerr{border-color:var(--red)!important;background:#fff6f6!important}
-.pw{position:relative} .pw button{position:absolute;right:8px;top:7px;border:0;background:none;color:var(--muted);font-weight:700;padding:6px}
-.primary{width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:800;font-size:15px;margin-top:18px}
-.primary:disabled{opacity:.6}
-/* shell */
-#app{display:flex;min-height:100vh}
-aside{width:250px;background:var(--navy);color:#cfd8ea;position:fixed;inset:0 auto 0 0;padding:18px 12px;overflow:auto;z-index:40;transition:transform .2s}
-aside .me{display:flex;gap:10px;align-items:center;padding:6px 8px 16px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:10px}
-.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--brand2),var(--blue));display:grid;place-items:center;color:#fff;font-weight:800}
-aside .me b{color:#fff;display:block} aside .me span{font-size:12px}
-.nav{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:10px;color:#cfd8ea;cursor:pointer;font-weight:600}
-.nav:hover{background:rgba(255,255,255,.07)} .nav.on{background:rgba(20,163,160,.22);color:#fff}
-.nav .ic{width:22px;text-align:center} .nav .cnt{margin-left:auto;background:rgba(255,255,255,.14);border-radius:20px;padding:2px 8px;font-size:11.5px;color:#fff}
-.nav .cnt.red{background:var(--red)}
-.navsec{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:#8796b5;margin:14px 10px 6px;font-weight:800}
-main{flex:1;margin-left:250px;min-width:0}
-.top{position:sticky;top:0;z-index:30;background:rgba(242,245,250,.92);backdrop-filter:blur(8px);padding:12px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.top h2{margin:0;font-size:18px} .top .sp{flex:1}
-.burger{display:none;border:0;background:#fff;border-radius:10px;width:40px;height:40px;box-shadow:var(--shadow);font-size:18px}
-.icon-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;color:var(--navy)}
-.content{padding:16px 18px 90px;max-width:1200px}
-#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35}
-@media(max-width:860px){aside{transform:translateX(-100%)} aside.open{transform:none} main{margin-left:0} .burger{display:block} #scrim.on{display:block}}
-/* widgets */
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.chipbtn{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-weight:700;font-size:12.5px;color:var(--muted)}
-.chipbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media(max-width:1000px){.kgrid{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;position:relative;overflow:hidden;cursor:pointer}
-.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--brand))}
-.kpi .t{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.kpi .v{font-size:27px;font-weight:800;margin-top:6px} .kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-top:14px}
-.card h3{margin:0 0 10px;font-size:15px}
-.funnel .row{display:flex;align-items:center;gap:10px;margin:8px 0}
-.funnel .lbl{width:150px;font-size:12.5px;font-weight:600} .funnel .bar{flex:1;background:#eef1f6;border-radius:8px;height:22px;overflow:hidden}
-.funnel .bar i{display:block;height:100%;border-radius:8px} .funnel .n{width:70px;text-align:right;font-weight:800}
-/* leads */
-.search{margin-bottom:12px}
-.lead{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:13px 14px;margin-bottom:10px;border-left:4px solid var(--lc,var(--blue))}
-.lhead{display:flex;justify-content:space-between;gap:8px;align-items:start}
-.lhead b{font-size:15px} .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
-.tag{font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 8px;white-space:nowrap}
-.t-over{background:#fde7e8;color:#c0262d} .t-today{background:#fff3d6;color:#9a6200} .t-up{background:#e8f0ff;color:#2453b8}
-.t-won{background:#dcf5e8;color:#11714a} .t-lost{background:#eceef3;color:#4a5263} .t-sc{background:#eef0ff;color:#4b3fc4}
-.lmeta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
-.lmeta b{color:var(--ink)}
-.lact{display:flex;gap:8px;margin-top:10px}
-.lact a,.lact button{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:9px 6px;font-weight:700;font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--navy)}
-.lact .upd{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0}
-.lact .wa{color:#128c4a}
-.empty{text-align:center;color:var(--muted);padding:40px 10px}
-.ph{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--brand);text-decoration:none}
-/* drawer */
-#drawer{position:fixed;inset:0;z-index:60;display:none}
-#drawer.on{display:block} #drawer .bk{position:absolute;inset:0;background:rgba(0,0,0,.4)}
-#drawer .pane{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow:auto;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
-.dhead{background:linear-gradient(135deg,var(--navy),#22457f);color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:2}
-.dhead .x{float:right;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;width:36px;height:36px;font-size:18px}
-.dhead h3{margin:0 40px 2px 0;font-size:17px} .dhead .sub{color:#c8d3ea}
-.dtabs{display:flex;gap:6px;margin-top:12px}
-.dtab{flex:1;border:0;border-radius:10px;padding:9px;background:rgba(255,255,255,.12);color:#fff;font-weight:700}
-.dtab.on{background:#fff;color:var(--navy)}
-.dbody{padding:14px 16px 40px}
-.seg{display:flex;background:#e9edf4;border-radius:12px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:none;border-radius:9px;padding:10px;font-weight:700;color:var(--muted)}
-.seg button.on{background:#fff;color:var(--navy);box-shadow:var(--shadow)}
-.tog{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
-.tog b{font-size:14px} .tog .sub{margin:0}
-.sw{position:relative;width:50px;height:28px;flex:none} .sw input{display:none}
-.sw i{position:absolute;inset:0;background:#cfd6e3;border-radius:20px;transition:.2s}
-.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
-.sw input:checked+i{background:var(--brand)} .sw input:checked+i::after{left:25px}
-.photo{margin-top:10px;border:2px dashed #c9d3e3;border-radius:12px;padding:14px;text-align:center;background:#fff;cursor:pointer;color:var(--muted);font-weight:700}
-.photo img{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:0 auto 8px}
-.req{color:var(--red)}
-.box{background:#fff;border-radius:12px;padding:12px;border:1px solid var(--line);margin-top:12px}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px} .kv span{color:var(--muted)}
-.tl{border-left:2px solid #d6deea;margin-left:8px;padding-left:14px}
-.tli{position:relative;margin-bottom:14px} .tli::before{content:"";position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--dc,var(--blue));border:2px solid #fff}
-.tli b{font-size:13px} .tli .sub{font-size:12px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:90;display:none;max-width:90%}
-#toast.err{background:var(--red)}
-.loading{position:fixed;inset:0;background:rgba(242,245,250,.8);display:none;place-items:center;z-index:80;font-weight:700;color:var(--navy)}
-.spin{width:36px;height:36px;border:4px solid #d6def0;border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}
-@keyframes s{to{transform:rotate(360deg)}}
-.formerr{background:#fff0f0;color:#b4232a;border-radius:10px;padding:10px 12px;font-weight:600;margin-top:12px;display:none}
-.small{font-size:12px;color:var(--muted)}
+  :root{
+    --bg:#f3f5fb; --card:#ffffff; --ink:#1b2333; --muted:#6b7488; --line:#e6e9f2;
+    --navy:#1f3864; --blue:#2f6fde; --sc:#2f6fde; --so:#1e9e6a; --amber:#f0a020; --red:#e5484d; --violet:#7c5cff;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06); --r:14px;
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  a{color:inherit}
+  header{background:linear-gradient(120deg,#16294d 0%,#1f3864 45%,#2f6fde 100%);color:#fff;padding:22px 28px 64px}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.2px}
+  .sub{opacity:.8;font-size:12.5px;margin-top:4px}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px 14px;
+       font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:rgba(255,255,255,.22)}
+  .wrap{max-width:1440px;margin:-44px auto 40px;padding:0 20px}
+  .filters{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;
+           align-items:end;position:sticky;top:8px;z-index:20}
+  .f{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1}
+  .f label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  select,input[type=search]{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;background:#fbfcff;color:var(--ink)}
+  .reset{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;flex:0}
+  .period-lbl{font-size:12px;color:var(--muted);flex-basis:100%;margin-top:-2px}
+  .grid{display:grid;gap:14px} .k{grid-template-columns:repeat(5,1fr);margin-top:16px}
+  @media(max-width:1100px){.k{grid-template-columns:repeat(2,1fr)}}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+  .kpi{position:relative;overflow:hidden}
+  .kpi .t{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .kpi .v{font-size:28px;font-weight:800;margin-top:6px}
+  .kpi .d{font-size:12px;margin-top:4px;font-weight:600}
+  .kpi .calc{font-size:11px;color:var(--muted);margin-top:2px}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--blue))}
+  .up{color:var(--so)} .down{color:var(--red)} .flat{color:var(--muted)}
+  h2{font-size:16px;margin:0;font-weight:800} .h2sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .sec{margin-top:18px}
+  .sechead{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  /* pending board */
+  .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+  .pcard{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#fff;transition:.15s}
+  .pcard:hover{transform:translateY(-1px);box-shadow:var(--shadow)} .pcard.sel{outline:2px solid var(--blue)}
+  .ptop{display:flex;align-items:center;gap:10px}
+  .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+  .pname{font-weight:700} .role{font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;color:#fff;margin-left:6px}
+  .role.SC{background:var(--sc)} .role.SO{background:var(--so)}
+  .pnums{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .pill{font-size:11.5px;font-weight:700;border-radius:20px;padding:3px 9px}
+  .p-over{background:#fde7e8;color:#c0262d} .p-today{background:#fff3d6;color:#9a6200} .p-up{background:#e8f0ff;color:#2453b8} .p-tot{background:#eef0f5;color:#394155}
+  .bar{height:6px;border-radius:6px;background:#eef0f5;margin-top:10px;overflow:hidden;display:flex}
+  .bar i{display:block;height:100%}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted)}
+  .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:10px;border-bottom:1px solid var(--line);
+     background:#fafbfe;position:sticky;top:0}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:hover td{background:#fafcff}
+  .tblwrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .chip{font-size:11px;font-weight:800;border-radius:20px;padding:4px 9px;white-space:nowrap}
+  .c-over{background:var(--red);color:#fff} .c-today{background:var(--amber);color:#fff} .c-up{background:#e8f0ff;color:#2453b8}
+  .lead b{display:block} .lead span{color:var(--muted);font-size:12px}
+  .go{background:var(--blue);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;text-decoration:none;white-space:nowrap}
+  .go.so{background:var(--so)}
+  .delay{font-weight:800} .delay.bad{color:var(--red)}
+  .two{grid-template-columns:2fr 1fr} .two2{grid-template-columns:1fr 1fr}
+  @media(max-width:1000px){.two,.two2{grid-template-columns:1fr}}
+  .cbox{position:relative;height:300px} .cbox.sm{height:210px}
+  .mini{height:8px;border-radius:6px;background:#eef0f5;overflow:hidden;min-width:70px} .mini i{display:block;height:100%;background:var(--blue)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  #loading{position:fixed;inset:0;background:rgba(243,245,251,.85);display:grid;place-items:center;z-index:50;font-weight:700;color:var(--navy)}
+  .spin{width:38px;height:38px;border:4px solid #d6def0;border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .meca{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+  .meca div{background:#f6f8fd;border-radius:10px;padding:10px;text-align:center} .meca b{display:block;font-size:20px}
+  .meca span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
 </style>
 </head>
 <body>
+<div id="loading"><div><div class="spin"></div>Loading NBD dashboard…</div></div>
+<header>
+  <div class="hrow">
+    <div>
+      <h1>NBD Sales FMS &nbsp;·&nbsp; SC ➜ SO Dashboard</h1>
+      <div class="sub" id="updated">—</div>
+    </div>
+    <div class="hbtns" id="hbtns">
+      <button class="btn" onclick="load()">⟳ Refresh</button>
+    </div>
+  </div>
+</header>
 
-<!-- LOGIN -->
-<div id="login">
-  <form class="lbox" onsubmit="doLogin(event)">
-    <div class="logo">MD</div>
-    <h1>SO Portal</h1>
-    <p>MyDreem · NBD Sales — Sales Officer login</p>
-    <label for="uid">User ID</label>
-    <input id="uid" autocomplete="username" autocapitalize="none" placeholder="Enter your User ID">
-    <div class="err" id="uidErr"></div>
-    <label for="pwd">Password</label>
-    <div class="pw"><input id="pwd" type="password" autocomplete="current-password" placeholder="Enter your password">
-      <button type="button" onclick="const p=document.getElementById('pwd');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide'">Show</button></div>
-    <div class="err" id="pwdErr"></div>
-    <button class="primary" id="loginBtn">Login</button>
-    <div class="err" id="loginErr" style="text-align:center"></div>
-  </form>
+<div class="wrap">
+  <div class="filters">
+    <div class="f"><label>Period</label>
+      <select id="fPeriod">
+        <option>Today</option><option selected>This Week</option><option>Last Week</option><option>This Month</option>
+        <option>Last Month</option><option>Last 30 Days</option><option>All Time</option>
+      </select></div>
+    <div class="f"><label>Sales Coordinator</label><select id="fSC"></select></div>
+    <div class="f"><label>Sales Officer</label><select id="fSO"></select></div>
+    <div class="f"><label>Lead Source</label><select id="fSRC"></select></div>
+    <button class="reset" onclick="resetF()">Reset</button>
+    <div class="period-lbl" id="plabel"></div>
+  </div>
+
+  <div class="grid k" id="kpis"></div>
+
+  <!-- PENDING TASKS -->
+  <div class="card sec">
+    <div class="sechead">
+      <div><h2>⏰ Pending Tasks — who has to do what next</h2>
+        <div class="h2sub">Live · office hours 10 AM–7 PM, Sunday off · click a person to filter · period filter not applied</div></div>
+      <div class="tabs" id="ptabs"></div>
+    </div>
+    <div class="people" id="people"></div>
+    <div class="sechead" style="margin-bottom:8px">
+      <div class="tabs" id="rtabs"></div>
+      <input type="search" id="psearch" placeholder="Search lead, party, phone, city…" style="min-width:260px">
+    </div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Status</th><th>Pending With</th><th>Task</th><th>Lead</th><th>Phone</th><th>Last Status</th>
+        <th class="num">Tries</th><th>Planned</th><th class="num">Delay (h)</th><th></th></tr></thead>
+      <tbody id="ptbody"></tbody></table></div>
+  </div>
+
+  <div class="grid two sec">
+    <div class="card"><div class="sechead"><div><h2>📈 Last 8 Weeks</h2><div class="h2sub">Leads · Calls · Team Meets · Orders · MECA %</div></div></div>
+      <div class="cbox"><canvas id="chTrend"></canvas></div></div>
+    <div class="card"><div class="sechead"><div><h2>🎯 MECA %</h2><div class="h2sub">Orders ÷ Total Calls (Step 1 + 2 + 4)</div></div></div>
+      <div style="font-size:40px;font-weight:800;color:var(--violet)" id="mecaBig">—</div>
+      <div class="h2sub" id="mecaCalc"></div>
+      <div class="meca" id="mecaParts"></div>
+      <div class="cbox sm" style="margin-top:14px"><canvas id="chFunnel"></canvas></div></div>
+  </div>
+
+  <div class="grid two2 sec">
+    <div class="card"><div class="sechead"><div><h2>👥 Pending by Person</h2><div class="h2sub">Overdue · Due Today · Upcoming</div></div></div>
+      <div class="cbox"><canvas id="chPend"></canvas></div></div>
+    <div class="card"><div class="sechead"><div><h2>🧭 Lead Source</h2><div class="h2sub">Leads in period</div></div></div>
+      <div class="cbox"><canvas id="chSrc"></canvas></div></div>
+  </div>
+
+  <div class="grid two2 sec">
+    <div class="card"><div class="sechead"><div><h2>📞 Sales Coordinator Performance</h2><div class="h2sub">Selected period</div></div></div>
+      <div class="tblwrap" style="max-height:none"><table id="tSC"></table></div></div>
+    <div class="card"><div class="sechead"><div><h2>🤝 Sales Officer Performance</h2><div class="h2sub">Selected period</div></div></div>
+      <div class="tblwrap" style="max-height:none"><table id="tSO"></table></div></div>
+  </div>
 </div>
-
-<!-- APP -->
-<div id="app" class="hide">
-  <aside id="side">
-    <div class="me"><div class="av" id="meAv">S</div><div><b id="meName">—</b><span>Sales Officer</span></div></div>
-    <div class="navsec">Overview</div>
-    <div class="nav" data-v="dash"><span class="ic">📊</span>Dashboard</div>
-    <div class="nav" data-v="today"><span class="ic">📅</span>Today's Plan<span class="cnt" id="c-today">0</span></div>
-    <div class="nav" data-v="pending"><span class="ic">⏰</span>Pending Now<span class="cnt red" id="c-pending">0</span></div>
-    <div class="navsec">My Leads</div>
-    <div class="nav" data-v="received"><span class="ic">📥</span>SC Qualified (Received)<span class="cnt" id="c-received">0</span></div>
-    <div class="nav" data-v="progress"><span class="ic">🔄</span>In Progress<span class="cnt" id="c-progress">0</span></div>
-    <div class="nav" data-v="soq"><span class="ic">⭐</span>SO Qualified<span class="cnt" id="c-soq">0</span></div>
-    <div class="nav" data-v="orders"><span class="ic">✅</span>Orders Received<span class="cnt" id="c-orders">0</span></div>
-    <div class="nav" data-v="lost"><span class="ic">✖️</span>Lost<span class="cnt" id="c-lost">0</span></div>
-    <div class="navsec">Field Work</div>
-    <div class="nav" data-v="visits"><span class="ic">🏪</span>Shop Visits<span class="cnt" id="c-visits">0</span></div>
-    <div class="nav" data-v="samples"><span class="ic">📦</span>Samples Given<span class="cnt" id="c-samples">0</span></div>
-    <div class="navsec">&nbsp;</div>
-    <div class="nav" onclick="logout()"><span class="ic">🚪</span>Logout</div>
-  </aside>
-  <div id="scrim" onclick="side(false)"></div>
-  <main>
-    <div class="top"><button class="burger" onclick="side(true)">☰</button><h2 id="title">Dashboard</h2><div class="sp"></div>
-      <button class="icon-btn" onclick="load()">⟳</button></div>
-    <div class="content" id="view"></div>
-  </main>
-</div>
-
-<!-- LEAD DRAWER -->
-<div id="drawer"><div class="bk" onclick="closeDrawer()"></div><div class="pane">
-  <div class="dhead"><button class="x" onclick="closeDrawer()">✕</button><h3 id="dTitle"></h3><div class="sub" id="dSub"></div>
-    <div class="dtabs"><button class="dtab on" data-t="upd">Update</button><button class="dtab" data-t="det">Details</button><button class="dtab" data-t="his">History</button></div></div>
-  <div class="dbody" id="dBody"></div>
-</div></div>
-
-<div class="loading" id="loading"><div><div class="spin"></div><span id="loadTxt">Loading…</span></div></div>
-<div id="toast"></div>
 
 <script>
-// ▼▼ When this HTML is hosted outside Apps Script (GitHub Pages / local), paste your web app /exec URL here ▼▼
-const API_URL = 'https://script.google.com/macros/s/AKfycbzBB2qh04yAPMABAsBq2tv_nyJoQAkzc9F3fJT5FC-ep9ZqPGRpBrTb0NRxbTy0vyhS/exec';
-// ▲▲ Inside Apps Script it is ignored (google.script.run is used). ▲▲
-let TOKEN = null, D = null, VIEW = 'dash', PERIOD = 'This Month', CUR = null, DTAB = 'upd', F = {};
+let DATA = null, charts = {}, selPerson = null, roleTab = 'All', statTab = 'All';
 const IST = 5.5 * 3600e3, DAY = 864e5;
-const dayN = ms => Math.floor((ms + IST) / DAY), minOf = ms => Math.floor(((ms + IST) % DAY) / 6e4), isSun = d => ((d + 4) % 7 + 7) % 7 === 0;
+const dayN = ms => Math.floor((ms + IST) / DAY);
+const minOf = ms => Math.floor(((ms + IST) % DAY) / 6e4);
+const isSun = d => ((d + 4) % 7 + 7) % 7 === 0;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const fDT = ms => { if (!ms) return '—'; const d = new Date(ms + IST); let h = d.getUTCHours(), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
-  return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ', ' + h + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' ' + ap; };
-const fD = ms => { if (!ms) return '—'; const d = new Date(ms + IST); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
-const rs = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
-const pc = (a, b) => (b ? Math.round(a / b * 1000) / 10 + '%' : '—');
-// "2026-12-02T15:30" typed in IST ➜ epoch ms
-const istMs = v => { if (!v) return ''; const m = v.match(/(\d+)-(\d+)-(\d+)(?:T(\d+):(\d+))?/); if (!m) return '';
-  return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) - IST; };
-function officeH(s, e) { if (!s || !e || e <= s) return 0; const OS = D.office.START * 60, OE = D.office.END * 60, ds = dayN(s), de = dayN(e); let m = 0;
-  for (let d = ds; d <= de && d - ds < 800; d++) { if (isSun(d)) continue; const a = d === ds ? Math.max(minOf(s), OS) : OS, b = d === de ? Math.min(minOf(e), OE) : OE; if (b > a) m += b - a; }
-  return Math.round(m / 6) / 10; }
-const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
-function toast(msg, err) { const t = document.getElementById('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
-  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3500); }
-function busy(on, txt) { const l = document.getElementById('loading'); l.style.display = on ? 'grid' : 'none'; if (txt) document.getElementById('loadTxt').textContent = txt; }
-function run(fn, args, ok, fail) {
-  let done = false;
-  const onOk = r => { if (done) return; done = true; ok(r); };
-  const onFail = e => { if (done) return; done = true; busy(false);
-    if (String(e && e.message).indexOf('SESSION_EXPIRED') >= 0) { logout(true); return; } (fail || (x => toast(x.message || String(x), true)))(e); };
-  setTimeout(() => onFail(new Error('No response from server. Check internet and try again.')), fn === 'soSubmit' ? 120000 : 45000);
-  if (window.google && google.script && google.script.run) {            // served by Apps Script
-    const runner = google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail);
-    runner[fn].apply(runner, args);
-  } else {                                                               // GitHub Pages / local file ➜ JSON API
-    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: fn, args: args }) })
-      .then(r => r.json())
-      .then(j => (j.ok ? onOk(j.result) : onFail(new Error(j.error))))
-      .catch(err => onFail(new Error('Cannot reach server: ' + err.message)));
+const fmtN = n => (n == null || n === '' ? '—' : Number(n).toLocaleString('en-IN'));
+const fmtR = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+const pct = (a, b) => (b ? a / b : 0);
+const fmtP = x => (x * 100).toFixed(1) + '%';
+const fmtDT = ms => { if (!ms) return '—'; const d = new Date(ms + IST);
+  return d.getUTCDate().toString().padStart(2, '0') + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] +
+    ', ' + d.getUTCHours().toString().padStart(2, '0') + ':' + d.getUTCMinutes().toString().padStart(2, '0'); };
+const fmtD = day => { const d = new Date(day * DAY); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };
+
+function officeH(s, e) { // hours between planned s and e inside 10–7, Sunday off
+  if (!s || !e || e <= s) return 0;
+  const OS = DATA.office.START * 60, OE = DATA.office.END * 60, ds = dayN(s), de = dayN(e); let m = 0;
+  for (let d = ds; d <= de && d - ds < 800; d++) {
+    if (isSun(d)) continue;
+    const a = d === ds ? Math.max(minOf(s), OS) : OS, b = d === de ? Math.min(minOf(e), OE) : OE;
+    if (b > a) m += b - a;
+  }
+  return Math.round(m / 6) / 10;
+}
+
+function load() {
+  document.getElementById('loading').style.display = 'grid';
+  google.script.run.withSuccessHandler(txt => { DATA = JSON.parse(txt); init(); render();
+    document.getElementById('loading').style.display = 'none'; })
+    .withFailureHandler(err => { document.getElementById('loading').innerHTML = '<div style="color:#c0262d">Error: ' + esc(err.message) + '</div>'; })
+    .getDashData();
+}
+
+let inited = false;
+function init() {
+  const opt = (id, arr) => { const el = document.getElementById(id), cur = el.value || 'All';
+    const extra = id === 'fSC' ? uniq(DATA.leads.map(l => l.sc)) : id === 'fSO' ? uniq(DATA.leads.map(l => l.so)) : uniq(DATA.leads.map(l => l.src));
+    el.innerHTML = ['All'].concat(uniq(arr.concat(extra))).map(v => '<option>' + esc(v) + '</option>').join('');
+    el.value = [...el.options].some(o => o.value === cur) ? cur : 'All'; };
+  opt('fSC', DATA.lists.sc); opt('fSO', DATA.lists.so); opt('fSRC', DATA.lists.src);
+  document.getElementById('updated').textContent = 'Live from FMS · updated ' + fmtDT(DATA.now) + ' IST';
+  const hb = document.getElementById('hbtns');
+  hb.innerHTML = '<button class="btn" onclick="load()">⟳ Refresh</button>' +
+    (DATA.sheetUrl ? '<a class="btn" href="' + esc(DATA.sheetUrl) + '" target="_blank">📄 Open Sheet</a>' : '') +
+    DATA.forms.map(f => '<a class="btn" href="' + esc(f.url) + '" target="_blank">✚ ' + esc(String(f.name).replace(/^\d\s·\s/, '')) + '</a>').join('');
+  if (!inited) {
+    ['fPeriod', 'fSC', 'fSO', 'fSRC'].forEach(id => document.getElementById(id).addEventListener('change', render));
+    document.getElementById('psearch').addEventListener('input', renderPendingTable);
+    setInterval(() => { if (DATA) { DATA.now = Date.now(); renderPending(); } }, 60000);  // live delay
+    setInterval(load, 10 * 60000);                                                          // fresh data
+    inited = true;
   }
 }
+function uniq(a) { return [...new Set(a.filter(x => x !== '' && x != null).map(String))]; }
+function resetF() { ['fSC', 'fSO', 'fSRC'].forEach(id => document.getElementById(id).value = 'All');
+  document.getElementById('fPeriod').value = 'This Week'; selPerson = null; render(); }
 
-// ---------- login ----------
-function doLogin(ev) {
-  ev.preventDefault();
-  const uid = document.getElementById('uid'), pwd = document.getElementById('pwd'), btn = document.getElementById('loginBtn');
-  ['uidErr', 'pwdErr', 'loginErr'].forEach(i => document.getElementById(i).textContent = ''); uid.classList.remove('inerr'); pwd.classList.remove('inerr');
-  if (!uid.value.trim()) { uid.classList.add('inerr'); document.getElementById('uidErr').textContent = 'Please enter your User ID'; return; }
-  if (!pwd.value) { pwd.classList.add('inerr'); document.getElementById('pwdErr').textContent = 'Please enter your password'; return; }
-  btn.disabled = true; btn.textContent = 'Checking…';
-  run('soLogin', [uid.value, pwd.value], r => {
-    btn.disabled = false; btn.textContent = 'Login';
-    if (!r.ok) { const f = r.field === 'password' ? pwd : uid; f.classList.add('inerr'); document.getElementById(r.field === 'password' ? 'pwdErr' : 'uidErr').textContent = r.msg; f.focus(); return; }
-    TOKEN = r.token; store.set('so_token', r.token); store.set('so_uid', uid.value.trim()); pwd.value = ''; start();
-  }, e => { btn.disabled = false; btn.textContent = 'Login'; document.getElementById('loginErr').textContent = 'Server error: ' + (e.message || e); });
+// ---------- period ----------
+function ranges() {
+  const p = document.getElementById('fPeriod').value, d0 = dayN(DATA.now), ws = d0 - ((d0 + 3) % 7);
+  const dt = new Date(d0 * DAY), y = dt.getUTCFullYear(), m = dt.getUTCMonth();
+  const ms0 = Date.UTC(y, m, 1) / DAY, msPrev = Date.UTC(y, m - 1, 1) / DAY, msPrev2 = Date.UTC(y, m - 2, 1) / DAY, msNext = Date.UTC(y, m + 1, 1) / DAY;
+  const R = { 'Today': [d0, d0 + 1, d0 - 1, d0], 'This Week': [ws, ws + 7, ws - 7, ws], 'Last Week': [ws - 7, ws, ws - 14, ws - 7],
+    'This Month': [ms0, msNext, msPrev, ms0], 'Last Month': [msPrev, ms0, msPrev2, msPrev], 'Last 30 Days': [d0 - 29, d0 + 1, d0 - 59, d0 - 29],
+    'All Time': [0, 1e9, null, null] }[p];
+  return { s: R[0], e: R[1], ps: R[2], pe: R[3], label: p === 'All Time' ? 'All Time' : fmtD(R[0]) + ' → ' + fmtD(R[1] - 1) };
 }
-function logout(expired) { if (TOKEN) { try { run('soLogout', [TOKEN], () => {}, () => {}); } catch (e) {} } TOKEN = null; D = null; store.del('so_token');
-  document.getElementById('app').classList.add('hide'); document.getElementById('login').classList.remove('hide'); closeDrawer();
-  if (expired === true) document.getElementById('loginErr').textContent = 'Session expired. Please login again.'; }
-function start() { document.getElementById('login').classList.add('hide'); document.getElementById('app').classList.remove('hide'); load(); }
-function load() { busy(true, 'Loading your leads…'); run('soData', [TOKEN], txt => { D = JSON.parse(txt); busy(false); renderAll(); }); }
 
-// ---------- data helpers ----------
-// hist: 0 ts,1 id,2 step,3 by,4 role,5 result,6 out,7 delay,8 onTime,9 visit,10 sample,11 order,12 value,13 orderDate,14 so,15 remarks,16 shopPh,17 samplePh,18 sampleDet,19 next
-function range() { const d0 = dayN(D.now), ws = d0 - ((d0 + 3) % 7), dt = new Date(d0 * DAY), y = dt.getUTCFullYear(), m = dt.getUTCMonth();
-  return { 'Today': [d0, d0 + 1], 'This Week': [ws, ws + 7], 'This Month': [Date.UTC(y, m, 1) / DAY, Date.UTC(y, m + 1, 1) / DAY],
-    'Last Month': [Date.UTC(y, m - 1, 1) / DAY, Date.UTC(y, m, 1) / DAY], 'All Time': [0, 1e9] }[PERIOD]; }
-const inR = (ms, r) => ms && dayN(ms) >= r[0] && dayN(ms) < r[1];
-const myH = () => D.hist.filter(h => h[3] === D.me && h[4] === 'SO');
-const SOQ = /Meeting Done – (Interested|Order)|Order Received|Interested – Follow-up|Sample \/ Catalogue|Price \/ Scheme/;
-function status(l) { if (l.st === 'WON') return 'won'; if (l.st === 'LOST') return 'lost'; if (l.st === 'SC') return 'sc';
-  if (!l.pl) return 'up'; if (officeH(l.pl, D.now) > 0) return 'over'; if (dayN(l.pl) <= dayN(D.now)) return 'today'; return 'up'; }
-function lists() {
-  const r = range(), H = myH(), mineOpen = D.leads.filter(l => l.mine && (l.st === 'SO_MEET' || l.st === 'SO_FU'));
-  const receivedH = D.hist.filter(h => h[6] === 'HAND' && h[14] === D.me);
-  const rec = [...new Set(receivedH.filter(h => inR(h[0], r)).map(h => h[1]))];
-  const soqIds = [...new Set(H.filter(h => inR(h[0], r) && SOQ.test(h[5])).map(h => h[1]))];
-  const ordH = H.filter(h => h[11] === 1 && inR(h[13] || h[0], r));
-  const lostH = H.filter(h => h[6] === 'CLOSE' && inR(h[0], r));
-  const visH = H.filter(h => h[9] === 1 && inR(h[0], r)), samH = H.filter(h => h[10] === 1 && inR(h[0], r));
-  const timed = H.filter(h => h[8] != null && inR(h[0], r));
-  return { r, H, mineOpen, rec, soqIds, ordH, lostH, visH, samH, timed,
-    teamLeads: D.team.filter(t => inR(t, r)).length,
-    pending: mineOpen.filter(l => ['over', 'today'].includes(status(l))),
-    over: mineOpen.filter(l => status(l) === 'over'),
-    today: mineOpen.filter(l => l.pl && dayN(l.pl) === dayN(D.now)).sort((a, b) => a.pl - b.pl) };
+// ---------- filters ----------
+function fv(id) { return document.getElementById(id).value; }
+function leadOK(l) { const sc = fv('fSC'), so = fv('fSO'), src = fv('fSRC');
+  return (sc === 'All' || l.sc === sc) && (so === 'All' || l.so === so) && (src === 'All' || l.src === src); }
+let LMAP = {};
+function evs() { LMAP = {}; DATA.leads.forEach(l => LMAP[l.id] = l);
+  return DATA.events.filter(e => { const l = LMAP[e[1]]; return l && leadOK(l); }); }
+// event fields: 0 ts,1 id,2 step,3 by,4 role,5 out,6 delay,7 onTime,8 meet,9 order,10 value,11 assignedSO,12 cust,13 orderDate
+function metrics(s, e, E, Ls) {
+  const inR = ms => ms && dayN(ms) >= s && dayN(ms) < e;
+  const ev = E.filter(x => inR(x[0])), ord = E.filter(x => x[9] === 1 && inR(x[13] || x[0]));
+  const leads = Ls.filter(l => inR(l.d));
+  const calls = ev.filter(x => x[2] !== 3), s1 = ev.filter(x => x[2] === 1).length, s2 = ev.filter(x => x[2] === 2).length, s4 = ev.filter(x => x[2] === 4).length;
+  const timed = ev.filter(x => x[2] > 1 && x[7] != null);
+  return { leads: leads.length, calls: calls.length, s1, s2, s4, hand: ev.filter(x => x[5] === 'HAND').length,
+    meets: ev.filter(x => x[8] === 1).length, orders: ord.length, value: ord.reduce((a, x) => a + x[10], 0),
+    conv: pct(leads.filter(l => l.ord > 0).length, leads.length), meca: pct(ord.length, calls.length),
+    ontime: pct(timed.filter(x => x[7] === 1).length, timed.length), leadsArr: leads };
 }
-const lead = id => D.leads.find(l => l.id === id) || { id, party: id };
 
 // ---------- render ----------
-function renderAll() {
-  document.getElementById('meName').textContent = D.me;
-  document.getElementById('meAv').textContent = D.me.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const X = lists();
-  const set = (id, n) => document.getElementById('c-' + id).textContent = n;
-  set('today', X.today.length); set('pending', X.pending.length); set('received', X.rec.length); set('progress', X.mineOpen.length);
-  set('soq', X.soqIds.length); set('orders', X.ordH.length); set('lost', X.lostH.length); set('visits', X.visH.length); set('samples', X.samH.length);
-  document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === VIEW));
-  show(VIEW);
-}
-const TITLES = { dash: 'Dashboard', today: "Today's Plan", pending: 'Pending Now', received: 'SC Qualified (Received)', progress: 'In Progress',
-  soq: 'SO Qualified', orders: 'Orders Received', lost: 'Lost', visits: 'Shop Visits', samples: 'Samples Given' };
-function show(v) {
-  VIEW = v; side(false); document.getElementById('title').textContent = TITLES[v];
-  document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
-  const X = lists(), el = document.getElementById('view');
-  const periodBar = '<div class="chips">' + ['Today', 'This Week', 'This Month', 'Last Month', 'All Time'].map(p =>
-    '<button class="chipbtn' + (p === PERIOD ? ' on' : '') + '" onclick="PERIOD=\'' + p + '\';renderAll()">' + p + '</button>').join('') + '</div>';
-  const periodNote = '<div class="small" style="margin:-6px 0 12px">Counts for <b>' + PERIOD + '</b> · In Progress / Pending are live (now)</div>';
-  if (v === 'dash') { el.innerHTML = periodBar + periodNote + dash(X); return; }
-  let rows = [], kind = 'lead', note = '';
-  if (v === 'today') { rows = X.today; note = 'Team Meets & follow-ups planned for today'; }
-  if (v === 'pending') { rows = X.pending.sort((a, b) => (a.pl || 0) - (b.pl || 0)); note = 'Overdue + due today — do these first'; }
-  if (v === 'progress') { rows = X.mineOpen.sort((a, b) => (a.pl || 0) - (b.pl || 0)); note = 'All your open leads'; }
-  if (v === 'received') { rows = X.rec.map(lead); note = 'Leads qualified by SC and assigned to you'; }
-  if (v === 'soq') { rows = X.soqIds.map(lead); note = 'Meeting done & interested / sample / negotiation / order'; }
-  if (v === 'orders') { rows = X.ordH; kind = 'order'; }
-  if (v === 'lost') { rows = X.lostH; kind = 'hist'; }
-  if (v === 'visits') { rows = X.visH; kind = 'hist'; }
-  if (v === 'samples') { rows = X.samH; kind = 'hist'; }
-  const needPeriod = ['received', 'soq', 'orders', 'lost', 'visits', 'samples'].includes(v);
-  el.innerHTML = (needPeriod ? periodBar : '') + (note ? '<div class="small" style="margin-bottom:10px">' + note + '</div>' : '') +
-    '<input class="search" id="q" placeholder="Search party, lead ID, phone, city…" oninput="filterCards()">' +
-    '<div id="cards">' + (rows.length ? rows.map(x => kind === 'lead' ? card(x) : histCard(x, v)).join('') : '<div class="empty">Nothing here 🎉</div>') + '</div>';
-}
-function filterCards() { const q = document.getElementById('q').value.toLowerCase();
-  document.querySelectorAll('#cards > div[data-s]').forEach(c => c.style.display = c.dataset.s.includes(q) ? '' : 'none'); }
-function dash(X) {
-  const ordVal = X.ordH.reduce((a, h) => a + h[12], 0), onTime = X.timed.filter(h => h[8] === 1).length;
+function render() {
+  const r = ranges(), E = evs(), Ls = DATA.leads.filter(leadOK);
+  document.getElementById('plabel').textContent = 'Showing: ' + r.label + (r.ps != null ? '   ·   compared with ' + fmtD(r.ps) + ' → ' + fmtD(r.pe - 1) : '');
+  const M = metrics(r.s, r.e, E, Ls), P = r.ps != null ? metrics(r.ps, r.pe, E, Ls) : null;
+  const pend = pendingRows(), over = pend.filter(p => p.status === 'over').length;
   const K = [
-    ['Total Leads (SC received)', X.teamLeads, 'All leads punched by SCs', '#15294d', ''],
-    ['SC Qualified → Me', X.rec.length, 'Handed to you by SC', '#2f6fde', 'received'],
-    ['SO Visits', X.visH.length, 'Shop visits done', '#0e7c86', 'visits'],
-    ['Samples Given', X.samH.length, 'With sample photo', '#14a3a0', 'samples'],
-    ['SO Qualified', X.soqIds.length, 'Interested / order', '#7c5cff', 'soq'],
-    ['Orders Received', X.ordH.length, rs(ordVal), '#1e9e6a', 'orders'],
-    ['Lost by SO', X.lostH.length, 'Closed by you', '#6a7386', 'lost'],
-    ['In Progress', X.mineOpen.length, 'Open now', '#2f6fde', 'progress'],
-    ['Pending Now', X.pending.length, X.over.length + ' overdue', '#e5484d', 'pending'],
-    ['Visit → Order', pc(X.ordH.length, X.visH.length), X.ordH.length + ' orders ÷ ' + X.visH.length + ' visits', '#f0a020', ''],
-    ['Sample → Order', pc(X.ordH.filter(h => X.samH.some(s => s[1] === h[1])).length, new Set(X.samH.map(s => s[1])).size), 'Sampled leads that ordered', '#d98a00', ''],
-    ['On-time %', pc(onTime, X.timed.length), onTime + ' of ' + X.timed.length + ' updates on time', '#0ea5b7', ''],
+    ['New Leads', M.leads, P && P.leads, 'n', '#2f6fde', 'by lead date'],
+    ['Total Calls', M.calls, P && P.calls, 'n', '#5b8def', M.s1 + ' + ' + M.s2 + ' + ' + M.s4 + ' (S1+S2+S4)'],
+    ['SC Qualified → SO', M.hand, P && P.hand, 'n', '#1e9e6a', 'SC ➜ SO'],
+    ['Team Meets Done', M.meets, P && P.meets, 'n', '#13b38a', 'by meeting date'],
+    ['Orders', M.orders, P && P.orders, 'n', '#f0a020', 'by order date'],
+    ['Order Value', M.value, P && P.value, 'r', '#d98a00', 'by order date'],
+    ['MECA %', M.meca, P && P.meca, 'p', '#7c5cff', M.orders + ' orders ÷ ' + M.calls + ' calls'],
+    ['Conversion %', M.conv, P && P.conv, 'p', '#9b7bff', 'leads with order ÷ leads'],
+    ['Pending Now', pend.length, null, 'n', '#394155', 'open tasks (SC + SO)'],
+    ['Overdue Now', over, null, 'n', '#e5484d', 'planned time passed'],
   ];
-  const kp = K.map(k => '<div class="kpi" style="--c:' + k[3] + '" ' + (k[4] ? 'onclick="show(\'' + k[4] + '\')"' : '') + '><div class="t">' + k[0] +
-    '</div><div class="v" style="color:' + (k[0] === 'Pending Now' && X.over.length ? '#e5484d' : 'inherit') + '">' + k[1] + '</div><div class="s">' + esc(k[2]) + '</div></div>').join('');
-  const F = [['SC Qualified → Me', X.rec.length, '#2f6fde'], ['Visited', new Set(X.visH.map(h => h[1])).size, '#0e7c86'],
-    ['Sample Given', new Set(X.samH.map(h => h[1])).size, '#14a3a0'], ['SO Qualified', X.soqIds.length, '#7c5cff'], ['Ordered', new Set(X.ordH.map(h => h[1])).size, '#1e9e6a']];
-  const mx = Math.max(1, ...F.map(f => f[1]));
-  const fun = '<div class="card funnel"><h3>My Funnel — ' + PERIOD + '</h3>' + F.map(f => '<div class="row"><div class="lbl">' + f[0] + '</div><div class="bar"><i style="width:' +
-    (f[1] / mx * 100) + '%;background:' + f[2] + '"></i></div><div class="n">' + f[1] + '</div></div>').join('') + '</div>';
-  const td = '<div class="card"><h3>📅 Today\'s Plan (' + X.today.length + ')</h3>' + (X.today.length ? X.today.slice(0, 6).map(card).join('') : '<div class="small">No meetings or follow-ups planned today.</div>') +
-    (X.today.length > 6 ? '<button class="icon-btn" onclick="show(\'today\')">View all</button>' : '') + '</div>';
-  return '<div class="kgrid">' + kp + '</div>' + fun + td;
-}
-function card(l) {
-  const st = status(l), dl = l.pl ? officeH(l.pl, D.now) : 0;
-  const tag = { over: '<span class="tag t-over">OVERDUE ' + dl.toFixed(1) + 'h</span>', today: '<span class="tag t-today">DUE TODAY</span>', up: '<span class="tag t-up">UPCOMING</span>',
-    won: '<span class="tag t-won">ORDER ✓</span>', lost: '<span class="tag t-lost">LOST</span>', sc: '<span class="tag t-sc">WITH SC</span>' }[st];
-  const col = { over: '#e5484d', today: '#f0a020', up: '#2f6fde', won: '#1e9e6a', lost: '#9aa3b5', sc: '#7c5cff' }[st];
-  const ph = String(l.phone || '').replace(/\D/g, '').slice(-10);
-  return '<div class="lead" style="--lc:' + col + '" data-s="' + esc([l.id, l.party, l.city, l.phone, l.person].join(' ').toLowerCase()) + '">' +
-    '<div class="lhead"><div><b>' + esc(l.party) + '</b><div class="sub">' + esc(l.id) + ' · ' + esc(l.city) + (l.person ? ' · ' + esc(l.person) : '') + '</div></div>' + tag + '</div>' +
-    '<div class="lmeta"><span>Stage <b>' + esc(l.stText || '') + '</b></span>' + (l.pl ? '<span>Planned <b>' + fDT(l.pl) + '</b></span>' : '') +
-    '<span>Meets <b>' + (l.meets || 0) + '</b></span><span>Visits <b>' + (l.visits || 0) + '</b></span><span>Samples <b>' + (l.samples || 0) + '</b></span>' +
-    (l.orders ? '<span>Orders <b>' + l.orders + ' · ' + rs(l.val) + '</b></span>' : '') + '</div>' +
-    '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 Call</a><a class="wa" href="https://wa.me/91' + ph + '" target="_blank">💬 WhatsApp</a>' : '') +
-    '<button class="upd" onclick="openLead(\'' + esc(l.id) + '\')">✏️ Update</button></div></div>';
-}
-function histCard(h, v) {
-  const l = lead(h[1]);
-  const photo = (h[16] ? '<a class="ph" href="' + esc(h[16]) + '" target="_blank">📷 Shop photo</a> ' : '') + (h[17] ? '<a class="ph" href="' + esc(h[17]) + '" target="_blank">📦 Sample photo</a>' : '');
-  return '<div class="lead" style="--lc:' + (v === 'lost' ? '#9aa3b5' : v === 'orders' ? '#1e9e6a' : '#0e7c86') + '" data-s="' + esc([l.id, l.party, l.city, l.phone].join(' ').toLowerCase()) + '">' +
-    '<div class="lhead"><div><b>' + esc(l.party) + '</b><div class="sub">' + esc(l.id) + ' · ' + esc(l.city) + ' · ' + fDT(h[0]) + '</div></div>' +
-    (h[11] === 1 ? '<span class="tag t-won">' + rs(h[12]) + '</span>' : '') + '</div>' +
-    '<div class="lmeta"><span><b>' + esc(h[5]) + '</b></span>' + (h[18] ? '<span>Sample: <b>' + esc(h[18]) + '</b></span>' : '') + '</div>' +
-    (h[15] ? '<div class="sub" style="margin-top:6px">💬 ' + esc(h[15]) + '</div>' : '') + photo +
-    '<div class="lact"><button class="upd" onclick="openLead(\'' + esc(l.id) + '\')">Open lead</button></div></div>';
+  document.getElementById('kpis').innerHTML = K.map(([t, v, pv, f, c, calc]) => {
+    const show = f === 'p' ? fmtP(v) : f === 'r' ? fmtR(v) : fmtN(v);
+    let d = '';
+    if (pv != null) { const diff = v - pv; const cls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+      const txt = f === 'p' ? (Math.abs(diff) * 100).toFixed(1) + ' pts' : f === 'r' ? fmtR(Math.abs(diff)) : fmtN(Math.abs(diff));
+      d = '<div class="d ' + cls + '">' + (diff > 0 ? '▲ ' : diff < 0 ? '▼ ' : '● ') + txt + ' vs prev</div>'; }
+    return '<div class="card kpi" style="--accent:' + c + '"><div class="t">' + t + '</div><div class="v" style="color:' + (t === 'Overdue Now' && v ? '#e5484d' : 'inherit') + '">' +
+      show + '</div>' + d + '<div class="calc">' + esc(calc) + '</div></div>'; }).join('');
+  // MECA box
+  document.getElementById('mecaBig').textContent = fmtP(M.meca);
+  document.getElementById('mecaCalc').textContent = M.orders + ' orders ÷ ' + M.calls + ' calls = ' + (M.meca * 100).toFixed(2) + '%';
+  document.getElementById('mecaParts').innerHTML = [['Step 1', M.s1], ['Step 2 SC', M.s2], ['Step 4 SO', M.s4], ['Orders', M.orders]]
+    .map(([a, b]) => '<div><b>' + fmtN(b) + '</b><span>' + a + '</span></div>').join('');
+  renderPending(); renderCharts(r, E, Ls, M); renderTeams(r, E, Ls);
 }
 
-// ---------- drawer ----------
-function openLead(id) { CUR = lead(id); DTAB = 'upd';
-  F = { type: CUR.st === 'SO_FU' ? 'Follow-up' : 'Team Meet', visit: false, sample: false, shopPhoto: null, samplePhoto: null, location: '' };
-  document.getElementById('dTitle').textContent = CUR.party;
-  document.getElementById('dSub').textContent = CUR.id + ' · ' + (CUR.city || '') + ' · ' + (CUR.stText || '');
-  document.getElementById('drawer').classList.add('on'); drawTab(); }
-function closeDrawer() { document.getElementById('drawer').classList.remove('on'); }
-document.querySelectorAll('.dtab').forEach(b => b.onclick = () => { DTAB = b.dataset.t; drawTab(); });
-function drawTab() {
-  document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('on', b.dataset.t === DTAB));
-  const b = document.getElementById('dBody'), l = CUR;
-  if (DTAB === 'det') {
-    const kv = [['Contact', l.person], ['Phone', l.phone], ['City / Area', l.city], ['Source', l.src], ['SC', l.sc], ['SC last status', l.scLast],
-      ['Business', l.biz], ['Pitch response', l.pitch], ['Investment', l.inv], ['Documents', l.docs], ['Temperature', l.temp], ['Lead date', fD(l.d)],
-      ['Handed to SO', fDT(l.ho)], ['Meeting mode', l.mode], ['Last result', l.soLast || l.meetRes], ['Orders', l.orders ? l.orders + ' · ' + rs(l.val) : '—'],
-      ['Lost reason', l.lost], ['Last remarks', l.rem]].filter(x => x[1]);
-    b.innerHTML = '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
-      (l.shop ? '<a class="ph" href="' + esc(l.shop) + '" target="_blank">📷 Last shop photo</a> ' : '') + (l.samplePh ? '<a class="ph" href="' + esc(l.samplePh) + '" target="_blank">📦 Last sample photo</a>' : '') +
-      (D.labels[l.id] ? '<div class="small" style="margin-top:14px">Backup: <a href="' + esc(D.formBase.F3 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 3 Google Form</a> · ' +
-        '<a href="' + esc(D.formBase.F4 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 4 Google Form</a></div>' : '');
-    return;
-  }
-  if (DTAB === 'his') {
-    const H = D.hist.filter(h => h[1] === l.id).sort((a, b) => b[0] - a[0]);
-    const STEP = { 1: 'Lead Entry (SC)', 2: 'SC Coordination', 3: 'Team Meet', 4: 'SO Follow-up' }, C = { 1: '#15294d', 2: '#7c5cff', 3: '#0e7c86', 4: '#2f6fde' };
-    b.innerHTML = H.length ? '<div class="tl">' + H.map(h => '<div class="tli" style="--dc:' + C[h[2]] + '"><b>' + STEP[h[2]] + ' · ' + esc(h[5]) + '</b>' +
-      '<div class="sub">' + fDT(h[0]) + ' · ' + esc(h[3]) + (h[7] != null ? ' · delay ' + h[7] + 'h' : '') + (h[9] ? ' · 🏪 visit' : '') + (h[10] ? ' · 📦 sample' : '') + '</div>' +
-      (h[15] ? '<div class="sub">💬 ' + esc(h[15]) + '</div>' : '') + (h[19] ? '<div class="sub">➡ Next: ' + fDT(h[19]) + '</div>' : '') +
-      (h[16] ? '<a class="ph" href="' + esc(h[16]) + '" target="_blank">📷 Shop</a> ' : '') + (h[17] ? '<a class="ph" href="' + esc(h[17]) + '" target="_blank">📦 Sample</a>' : '') + '</div>').join('') + '</div>'
-      : '<div class="empty">No history yet</div>';
-    return;
-  }
-  // update form
-  const opts = F.type === 'Team Meet' ? D.opts.MEET : D.opts.FU;
-  b.innerHTML =
-    '<div class="seg"><button class="' + (F.type === 'Team Meet' ? 'on' : '') + '" onclick="F.type=\'Team Meet\';F.result=\'\';drawTab()">🤝 Team Meet</button>' +
-    '<button class="' + (F.type === 'Follow-up' ? 'on' : '') + '" onclick="F.type=\'Follow-up\';F.result=\'\';drawTab()">📞 Follow-up</button></div>' +
-    '<div class="tog"><div><b>🏪 Visited the shop?</b><div class="sub">Shop photo optional</div></div><label class="sw"><input type="checkbox" id="fVisit"' + (F.visit ? ' checked' : '') +
-      ' onchange="F.visit=this.checked;if(F.visit)geo();drawTab()"><i></i></label></div>' +
-    (F.visit ? photoBox('shopPhoto', '📷 Take shop photo (optional)') + '<div class="small" id="geoTxt">' + (F.location ? '📍 Location captured' : '') + '</div>' : '') +
-    '<label>Result <span class="req">*</span></label><select id="fRes" onchange="F.result=this.value;drawTab()"><option value="">— Select —</option>' +
-      opts.map(o => '<option' + (F.result === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>' + resultFields() +
-    '<div class="tog"><div><b>📦 Sample given?</b><div class="sub">Sample photo required</div></div><label class="sw"><input type="checkbox"' + (F.sample ? ' checked' : '') +
-      ' onchange="F.sample=this.checked;drawTab()"><i></i></label></div>' +
-    (F.sample ? '<label>Sample details <span class="req">*</span></label><input id="fSD" placeholder="e.g. Milky Cube 2 jar, Choco Art 1 box" value="' + esc(F.sampleDetails || '') +
-      '" oninput="F.sampleDetails=this.value">' + photoBox('samplePhoto', '📦 Take sample photo *') : '') +
-    '<label>Remarks</label><textarea id="fRem" rows="3" placeholder="What happened? Next step?" oninput="F.remarks=this.value">' + esc(F.remarks || '') + '</textarea>' +
-    '<div class="formerr" id="ferr"></div><button class="primary" id="saveBtn" onclick="save()">Save Update</button>';
+// ---------- pending ----------
+function pendingRows() {
+  const d0 = dayN(DATA.now);
+  return DATA.pending.filter(p => leadOK({ sc: p.sc, so: p.so, src: p.src })).map(p => {
+    const delay = officeH(p.pl, DATA.now);
+    const status = delay > 0 ? 'over' : p.pl && dayN(p.pl) === d0 ? 'today' : 'up';
+    return Object.assign({}, p, { delay, status });
+  });
 }
-function resultFields() {
-  const out = D.opts.OUT[F.result]; if (!out) return '';
-  const lost = D.opts.LOST.map(o => '<option' + (F.lost === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
-  if (out === 'FU' || out === 'BACK') return '<label>' + (out === 'BACK' ? 'When should SC call again?' : 'Next follow-up date & time') + ' <span class="req">*</span></label>' +
-    '<input type="datetime-local" value="' + esc(F.next || '') + '" onchange="F.next=this.value">';
-  if (out === 'RESCH') return '<label>New Team Meet date & time <span class="req">*</span></label><input type="datetime-local" value="' + esc(F.newMeet || '') + '" onchange="F.newMeet=this.value">';
-  if (out === 'WON') return '<label>Order date</label><input type="date" value="' + esc(F.orderDate || '') + '" onchange="F.orderDate=this.value">' +
-    '<label>Order value (₹) <span class="req">*</span></label><input type="number" inputmode="numeric" value="' + esc(F.orderValue || '') + '" oninput="F.orderValue=this.value">' +
-    '<label>Order details (SKU / Qty)</label><textarea rows="2" oninput="F.orderDetails=this.value">' + esc(F.orderDetails || '') + '</textarea>';
-  if (out === 'CLOSE') return '<label>Reason <span class="req">*</span></label><select onchange="F.lost=this.value"><option value="">— Select —</option>' + lost + '</select>';
-  return '';
+function renderPending() {
+  const rows = pendingRows();
+  const by = {};
+  rows.forEach(p => { const k = p.role + '|' + (p.owner || '—'); (by[k] = by[k] || { role: p.role, name: p.owner || '—', over: 0, today: 0, up: 0, tot: 0, meet: 0, fu: 0, sc: 0 });
+    by[k][p.status]++; by[k].tot++; if (p.stage === 'SO_MEET') by[k].meet++; else if (p.stage === 'SO_FU') by[k].fu++; else by[k].sc++; });
+  const list = Object.values(by).filter(x => roleTab === 'All' || x.role === roleTab).sort((a, b) => b.over - a.over || b.tot - a.tot);
+  const colors = ['#2f6fde', '#1e9e6a', '#7c5cff', '#f0a020', '#e5484d', '#0ea5b7', '#d946ef', '#64748b'];
+  document.getElementById('people').innerHTML = list.length ? list.map((x, i) => {
+    const key = x.role + '|' + x.name, ini = x.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const w = v => (x.tot ? (v / x.tot * 100) : 0) + '%';
+    const what = x.role === 'SC' ? x.sc + ' SC calls' : x.meet + ' team meets · ' + x.fu + ' follow-ups';
+    return '<div class="pcard' + (selPerson === key ? ' sel' : '') + '" onclick="pickPerson(\'' + esc(key).replace(/'/g, "\\'") + '\')">' +
+      '<div class="ptop"><div class="av" style="background:' + (x.role === 'SC' ? '#2f6fde' : '#1e9e6a') + '">' + esc(ini) + '</div>' +
+      '<div><div class="pname">' + esc(x.name) + '<span class="role ' + x.role + '">' + x.role + '</span></div><div class="h2sub">' + what + '</div></div></div>' +
+      '<div class="pnums"><span class="pill p-tot">' + x.tot + ' pending</span><span class="pill p-over">' + x.over + ' overdue</span>' +
+      '<span class="pill p-today">' + x.today + ' today</span><span class="pill p-up">' + x.up + ' upcoming</span></div>' +
+      '<div class="bar"><i style="width:' + w(x.over) + ';background:#e5484d"></i><i style="width:' + w(x.today) + ';background:#f0a020"></i><i style="width:' + w(x.up) + ';background:#9db8f5"></i></div></div>';
+  }).join('') : '<div class="empty">🎉 No pending tasks</div>';
+  const cnt = s => rows.filter(p => (roleTab === 'All' || p.role === roleTab) && (s === 'All' || p.status === s)).length;
+  document.getElementById('ptabs').innerHTML = ['All', 'SC', 'SO'].map(t => '<span class="tab' + (roleTab === t ? ' on' : '') + '" onclick="roleTab=\'' + t + '\';selPerson=null;renderPending()">' +
+    (t === 'All' ? 'Everyone' : t === 'SC' ? 'Sales Coordinators' : 'Sales Officers') + '</span>').join('');
+  document.getElementById('rtabs').innerHTML = [['All', 'All'], ['over', '🔴 Overdue'], ['today', '🟠 Due Today'], ['up', '🔵 Upcoming']]
+    .map(([k, l]) => '<span class="tab' + (statTab === k ? ' on' : '') + '" onclick="statTab=\'' + k + '\';renderPendingTable();renderPending()">' + l + ' (' + cnt(k) + ')</span>').join('');
+  renderPendingTable();
 }
-function photoBox(key, txt) {
-  return '<div class="photo" onclick="document.getElementById(\'in_' + key + '\').click()">' + (F[key] ? '<img src="data:image/jpeg;base64,' + F[key].data + '">Tap to retake' : txt) +
-    '</div><input type="file" id="in_' + key + '" accept="image/*" capture="environment" class="hide" onchange="pickPhoto(this,\'' + key + '\')">';
-}
-function pickPhoto(inp, key) {
-  const file = inp.files && inp.files[0]; if (!file) return;
-  const rd = new FileReader();
-  rd.onload = () => { const img = new Image(); img.onload = () => {
-    const max = 1280, sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
-    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    F[key] = { data: c.toDataURL('image/jpeg', 0.72).split(',')[1], mime: 'image/jpeg' }; drawTab(); }; img.src = rd.result; };
-  rd.readAsDataURL(file);
-}
-function geo() { try { navigator.geolocation.getCurrentPosition(p => { F.location = p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6);
-  const g = document.getElementById('geoTxt'); if (g) g.textContent = '📍 Location captured'; }, () => {}, { timeout: 8000 }); } catch (e) {} }
-function save() {
-  const err = m => { const e = document.getElementById('ferr'); e.textContent = m; e.style.display = 'block'; e.scrollIntoView({ block: 'center' }); };
-  const out = D.opts.OUT[F.result];
-  if (!out) return err('Please select a Result');
-  if ((out === 'FU' || out === 'BACK') && !F.next) return err('Please set the next follow-up date & time');
-  if (out === 'RESCH' && !F.newMeet) return err('Please set the new Team Meet date & time');
-  if (out === 'WON' && !(Number(F.orderValue) > 0)) return err('Please enter the order value');
-  if (out === 'CLOSE' && !F.lost) return err('Please select a reason');
-  if (F.sample && !String(F.sampleDetails || '').trim()) return err('Please enter sample details');
-  if (F.sample && !F.samplePhoto) return err('Sample photo is required when sample is given');
-  const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.textContent = 'Saving…'; busy(true, 'Saving update…');
-  const p = { leadId: CUR.id, type: F.type, result: F.result, next: istMs(F.next), newMeet: istMs(F.newMeet), orderDate: istMs(F.orderDate),
-    orderValue: F.orderValue, orderDetails: F.orderDetails || '', lost: F.lost || '', remarks: F.remarks || '', visit: !!F.visit,
-    shopPhoto: F.visit ? F.shopPhoto : null, sample: !!F.sample, sampleDetails: F.sampleDetails || '', samplePhoto: F.sample ? F.samplePhoto : null, location: F.location || '' };
-  run('soSubmit', [TOKEN, p], txt => { D = JSON.parse(txt); busy(false); closeDrawer(); renderAll(); toast('✅ Update saved for ' + CUR.party); },
-    e => { btn.disabled = false; btn.textContent = 'Save Update'; err(e.message || String(e)); });
+function pickPerson(k) { selPerson = selPerson === k ? null : k; renderPending(); }
+function renderPendingTable() {
+  const q = document.getElementById('psearch').value.toLowerCase().trim();
+  const rows = pendingRows().filter(p => (roleTab === 'All' || p.role === roleTab) && (statTab === 'All' || p.status === statTab) &&
+    (!selPerson || selPerson === p.role + '|' + (p.owner || '—')) &&
+    (!q || [p.id, p.party, p.phone, p.city, p.owner, p.last].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => ({ over: 0, today: 1, up: 2 }[a.status] - { over: 0, today: 1, up: 2 }[b.status]) || b.delay - a.delay || (a.pl || 0) - (b.pl || 0));
+  const chip = s => s === 'over' ? '<span class="chip c-over">OVERDUE</span>' : s === 'today' ? '<span class="chip c-today">DUE TODAY</span>' : '<span class="chip c-up">UPCOMING</span>';
+  document.getElementById('ptbody').innerHTML = rows.length ? rows.map(p =>
+    '<tr><td>' + chip(p.status) + '</td><td><b>' + esc(p.owner || '—') + '</b><span class="role ' + p.role + '">' + p.role + '</span></td>' +
+    '<td><b>' + esc(p.step) + '</b> · ' + esc(p.task) + '</td>' +
+    '<td class="lead"><b>' + esc(p.id) + ' · ' + esc(p.party) + '</b><span>' + esc(p.city) + '</span></td>' +
+    '<td>' + (p.phone ? '<a href="tel:' + esc(p.phone) + '">' + esc(p.phone) + '</a>' : '—') + '</td>' +
+    '<td>' + esc(p.last) + (p.rem ? '<div class="h2sub">' + esc(p.rem) + '</div>' : '') + '</td>' +
+    '<td class="num">' + fmtN(p.att) + '</td><td>' + fmtDT(p.pl) + '</td>' +
+    '<td class="num"><span class="delay' + (p.delay > 0 ? ' bad' : '') + '">' + p.delay.toFixed(1) + '</span></td>' +
+    '<td>' + (p.link ? '<a class="go' + (p.role === 'SO' ? ' so' : '') + '" href="' + esc(p.link) + '" target="_blank">Open ' + esc(p.step) + ' ↗</a>' : '') + '</td></tr>'
+  ).join('') : '<tr><td colspan="10" class="empty">No tasks match</td></tr>';
 }
 
-// ---------- nav ----------
-function side(open) { document.getElementById('side').classList.toggle('open', open); document.getElementById('scrim').classList.toggle('on', open); }
-document.querySelectorAll('.nav[data-v]').forEach(n => n.addEventListener('click', () => show(n.dataset.v)));
-setInterval(() => { if (D) { D.now = Date.now(); if (!document.getElementById('drawer').classList.contains('on')) renderAll(); } }, 60000);
-(function boot() { const t = store.get('so_token'), u = store.get('so_uid'); if (u) document.getElementById('uid').value = u;
-  if (t) { TOKEN = t; start(); } })();
+// ---------- charts ----------
+function mk(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+function renderCharts(r, E, Ls, M) {
+  Chart.defaults.font.family = 'Inter, Arial'; Chart.defaults.color = '#6b7488'; Chart.defaults.maintainAspectRatio = false;
+  const d0 = dayN(DATA.now), ws = d0 - ((d0 + 3) % 7), W = [];
+  for (let i = 7; i >= 0; i--) W.push(metrics(ws - 7 * i, ws - 7 * i + 7, E, Ls));
+  const lbl = []; for (let i = 7; i >= 0; i--) lbl.push(fmtD(ws - 7 * i));
+  mk('chTrend', { data: { labels: lbl, datasets: [
+    { type: 'bar', label: 'Leads', data: W.map(x => x.leads), backgroundColor: '#2f6fde', borderRadius: 6 },
+    { type: 'bar', label: 'Calls', data: W.map(x => x.calls), backgroundColor: '#a9c3f7', borderRadius: 6 },
+    { type: 'bar', label: 'Team Meets', data: W.map(x => x.meets), backgroundColor: '#1e9e6a', borderRadius: 6 },
+    { type: 'bar', label: 'Orders', data: W.map(x => x.orders), backgroundColor: '#f0a020', borderRadius: 6 },
+    { type: 'line', label: 'MECA %', data: W.map(x => +(x.meca * 100).toFixed(2)), borderColor: '#7c5cff', backgroundColor: '#7c5cff',
+      yAxisID: 'y2', tension: .35, pointRadius: 4 }] },
+    options: { responsive: true, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } },
+      scales: { y: { beginAtZero: true, grid: { color: '#eef0f5' } }, y2: { position: 'right', beginAtZero: true, grid: { display: false },
+        ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } } } });
+  const L = M.leadsArr, F = [L.length, L.filter(l => l.sca > 0).length, L.filter(l => l.ho > 0).length, L.filter(l => l.md > 0).length, L.filter(l => l.ord > 0).length];
+  mk('chFunnel', { type: 'bar', data: { labels: ['Leads', 'SC Coordinated', 'Handed to SO', 'Team Meet Done', 'Ordered'],
+    datasets: [{ data: F, backgroundColor: ['#1f3864', '#2f6fde', '#1e9e6a', '#13b38a', '#f0a020'], borderRadius: 6 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + ' (' + fmtP(pct(c.raw, F[0])) + ')' } } },
+      scales: { x: { beginAtZero: true, grid: { color: '#eef0f5' } }, y: { grid: { display: false } } } } });
+  const pr = pendingRows(), people = uniq(pr.map(p => p.role + ' · ' + (p.owner || '—')));
+  const cnt = (n, s) => pr.filter(p => p.role + ' · ' + (p.owner || '—') === n && p.status === s).length;
+  mk('chPend', { type: 'bar', data: { labels: people, datasets: [
+    { label: 'Overdue', data: people.map(n => cnt(n, 'over')), backgroundColor: '#e5484d', borderRadius: 4 },
+    { label: 'Due Today', data: people.map(n => cnt(n, 'today')), backgroundColor: '#f0a020', borderRadius: 4 },
+    { label: 'Upcoming', data: people.map(n => cnt(n, 'up')), backgroundColor: '#9db8f5', borderRadius: 4 }] },
+    options: { plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, grid: { color: '#eef0f5' } } } } });
+  const srcs = uniq(L.map(l => l.src || '—'));
+  mk('chSrc', { type: 'doughnut', data: { labels: srcs, datasets: [{ data: srcs.map(s => L.filter(l => (l.src || '—') === s).length),
+    backgroundColor: ['#2f6fde', '#1e9e6a', '#f0a020', '#7c5cff', '#e5484d', '#0ea5b7', '#d946ef', '#64748b', '#84cc16', '#f97316'], borderWidth: 2 }] },
+    options: { cutout: '62%', plugins: { legend: { position: 'right' } } } });
+}
+
+// ---------- teams ----------
+function renderTeams(r, E, Ls) {
+  const inR = ms => ms && dayN(ms) >= r.s && dayN(ms) < r.e;
+  const pr = pendingRows();
+  const bar = (v, max, c) => '<div class="mini"><i style="width:' + (max ? v / max * 100 : 0) + '%;background:' + c + '"></i></div>';
+  // SC
+  const scs = uniq(DATA.lists.sc.concat(Ls.map(l => l.sc)));
+  const scR = scs.map(n => { const ev = E.filter(x => x[3] === n && x[4] === 'SC' && inR(x[0]));
+    const t = ev.filter(x => x[2] > 1 && x[7] != null), lp = Ls.filter(l => l.sc === n && inR(l.d)).length, ho = ev.filter(x => x[5] === 'HAND').length;
+    return { n, lp, calls: ev.filter(x => x[2] === 2).length, ho, hop: pct(ho, lp), pend: pr.filter(p => p.role === 'SC' && p.owner === n).length,
+      over: pr.filter(p => p.role === 'SC' && p.owner === n && p.status === 'over').length, ot: t.length ? pct(t.filter(x => x[7] === 1).length, t.length) : null }; });
+  const mxC = Math.max(1, ...scR.map(x => x.calls));
+  document.getElementById('tSC').innerHTML = '<thead><tr><th>Coordinator</th><th class="num">Leads</th><th>SC Calls</th><th class="num">Hand-offs</th>' +
+    '<th class="num">Hand-off %</th><th class="num">Pending</th><th class="num">Overdue</th><th class="num">On-time</th></tr></thead><tbody>' +
+    scR.map(x => '<tr><td><b>' + esc(x.n) + '</b></td><td class="num">' + x.lp + '</td><td><div style="display:flex;gap:8px;align-items:center">' +
+      bar(x.calls, mxC, '#2f6fde') + '<b>' + x.calls + '</b></div></td><td class="num">' + x.ho + '</td><td class="num">' + fmtP(x.hop) + '</td><td class="num">' +
+      x.pend + '</td><td class="num" style="color:' + (x.over ? '#e5484d' : 'inherit') + ';font-weight:800">' + x.over + '</td><td class="num">' +
+      (x.ot == null ? '—' : fmtP(x.ot)) + '</td></tr>').join('') + '</tbody>';
+  // SO
+  const sos = uniq(DATA.lists.so.concat(Ls.map(l => l.so)));
+  const soR = sos.map(n => { const ev = E.filter(x => x[3] === n && x[4] === 'SO' && inR(x[0]));
+    const ord = E.filter(x => x[3] === n && x[9] === 1 && inR(x[13] || x[0])), t = ev.filter(x => x[7] != null), meets = ev.filter(x => x[8] === 1).length;
+    return { n, rec: E.filter(x => x[11] === n && x[5] === 'HAND' && inR(x[0])).length, meets, fu: ev.filter(x => x[2] === 4).length,
+      ord: ord.length, val: ord.reduce((a, x) => a + x[10], 0), pend: pr.filter(p => p.role === 'SO' && p.owner === n).length,
+      over: pr.filter(p => p.role === 'SO' && p.owner === n && p.status === 'over').length, ot: t.length ? pct(t.filter(x => x[7] === 1).length, t.length) : null }; });
+  const mxV = Math.max(1, ...soR.map(x => x.val));
+  document.getElementById('tSO').innerHTML = '<thead><tr><th>Sales Officer</th><th class="num">Received</th><th class="num">Meets</th><th class="num">Follow-ups</th>' +
+    '<th class="num">Orders</th><th>Order Value</th><th class="num">Pending</th><th class="num">Overdue</th><th class="num">On-time</th></tr></thead><tbody>' +
+    soR.map(x => '<tr><td><b>' + esc(x.n) + '</b></td><td class="num">' + x.rec + '</td><td class="num">' + x.meets + '</td><td class="num">' + x.fu +
+      '</td><td class="num"><b>' + x.ord + '</b></td><td><div style="display:flex;gap:8px;align-items:center">' + bar(x.val, mxV, '#1e9e6a') + '<b>' + fmtR(x.val) +
+      '</b></div></td><td class="num">' + x.pend + '</td><td class="num" style="color:' + (x.over ? '#e5484d' : 'inherit') + ';font-weight:800">' + x.over +
+      '</td><td class="num">' + (x.ot == null ? '—' : fmtP(x.ot)) + '</td></tr>').join('') + '</tbody>';
+}
+
+load();
 </script>
 </body>
 </html>
