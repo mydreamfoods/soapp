@@ -136,6 +136,16 @@ main{flex:1;margin-left:250px;min-width:0}
 <div id="app" class="hide">
   <aside id="side">
     <div class="me"><div class="av" id="meAv">S</div><div><b id="meName">—</b><span id="meRole">Sales Officer</span></div></div>
+    <div id="navAD" class="hide">
+    <div class="navsec">Owner</div>
+    <div class="nav" data-v="adash"><span class="ic">📊</span>Owner Dashboard</div>
+    <div class="nav" data-v="apend"><span class="ic">⏰</span>Pending (All Team)<span class="cnt red" id="c-apend">0</span></div>
+    <div class="nav" data-v="aad"><span class="ic">📣</span>Ad Leads Not Entered<span class="cnt" id="c-aad">0</span></div>
+    <div class="nav" data-v="aleads"><span class="ic">📋</span>All Leads<span class="cnt" id="c-aleads">0</span></div>
+    <div class="navsec">Team Dashboards (view as)</div>
+    <div id="navTeam"></div>
+    </div>
+    <div id="navBack" class="hide"><div class="nav" onclick="backToOwner()" style="background:rgba(240,160,32,.18);color:#fff"><span class="ic">⬅</span>Back to Owner</div></div>
     <div id="navSC" class="hide">
     <div class="navsec">Overview</div>
     <div class="nav" data-v="scdash"><span class="ic">📊</span>Dashboard</div>
@@ -169,6 +179,9 @@ main{flex:1;margin-left:250px;min-width:0}
   <main>
     <div class="top"><button class="burger" onclick="side(true)">☰</button><h2 id="title">Dashboard</h2><div class="sp"></div>
       <button class="icon-btn" onclick="load()">⟳</button></div>
+    <div id="viewBanner" class="hide" style="margin:12px 18px 0;padding:10px 14px;border-radius:12px;background:#fff3d6;color:#7a4d00;font-weight:700;
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="viewBannerTxt"></span><span style="flex:1"></span>
+      <button class="icon-btn" onclick="backToOwner()">⬅ Back to Owner</button></div>
     <div class="content" id="view"></div>
   </main>
 </div>
@@ -239,11 +252,22 @@ function doLogin(ev) {
     TOKEN = r.token; store.set('so_token', r.token); store.set('so_uid', uid.value.trim()); pwd.value = ''; start();
   }, e => { btn.disabled = false; btn.textContent = 'Login'; document.getElementById('loginErr').textContent = 'Server error: ' + (e.message || e); });
 }
-function logout(expired) { if (TOKEN) { try { run('soLogout', [TOKEN], () => {}, () => {}); } catch (e) {} } TOKEN = null; D = null; store.del('so_token');
+function logout(expired) { ADMIN_D = null; VIEW_AS = null; if (TOKEN) { try { run('soLogout', [TOKEN], () => {}, () => {}); } catch (e) {} } TOKEN = null; D = null; store.del('so_token');
   document.getElementById('app').classList.add('hide'); document.getElementById('login').classList.remove('hide'); closeDrawer();
   if (expired === true) document.getElementById('loginErr').textContent = 'Session expired. Please login again.'; }
 function start() { document.getElementById('login').classList.add('hide'); document.getElementById('app').classList.remove('hide'); load(); }
-function load() { busy(true, 'Loading your leads…'); run('soData', [TOKEN], txt => { D = JSON.parse(txt); busy(false); renderAll(); }); }
+let ADMIN_D = null, VIEW_AS = null;
+function load() {
+  busy(true, 'Loading…');
+  if (VIEW_AS) return run('soViewAs', [TOKEN, VIEW_AS], txt => { D = JSON.parse(txt); busy(false); renderAll(); });
+  run('soData', [TOKEN], txt => { D = JSON.parse(txt); busy(false); renderAll(); });
+}
+function viewAs(name) {
+  busy(true, 'Opening ' + name + "'s dashboard…");
+  run('soViewAs', [TOKEN, name], txt => { if (!ADMIN_D) ADMIN_D = D; VIEW_AS = name; D = JSON.parse(txt); busy(false);
+    VIEW = D.role === 'SC' ? 'scdash' : 'dash'; renderAll(); window.scrollTo(0, 0); });
+}
+function backToOwner() { if (!ADMIN_D) return; D = ADMIN_D; ADMIN_D = null; VIEW_AS = null; VIEW = 'adash'; closeDrawer(); renderAll(); load(); }
 
 // ---------- data helpers ----------
 // hist: 0 ts,1 id,2 step,3 by,4 role,5 result,6 out,7 delay,8 onTime,9 visit,10 sample,11 order,12 value,13 orderDate,14 so,15 remarks,16 shopPh,17 samplePh,18 sampleDet,19 next
@@ -274,10 +298,20 @@ const lead = id => D.leads.find(l => l.id === id) || { id, party: id };
 
 // ---------- render ----------
 const isSC = () => D && D.role === 'SC';
+const isAD = () => D && D.role === 'ADMIN';
 function renderAll() {
-  document.getElementById('meRole').textContent = isSC() ? 'Sales Coordinator' : 'Sales Officer';
+  const va = !!(D && D.viewAs);
+  document.getElementById('viewBanner').classList.toggle('hide', !va);
+  document.getElementById('navBack').classList.toggle('hide', !va);
+  if (va) document.getElementById('viewBannerTxt').textContent = '👁 Viewing as ' + D.me + ' (' + (D.role === 'SC' ? 'Sales Coordinator' : 'Sales Officer') +
+    ') — exactly what they see · read-only';
+  document.getElementById('meRole').textContent = isAD() ? 'Admin · Owner' : isSC() ? 'Sales Coordinator' : 'Sales Officer';
+  document.getElementById('navAD').classList.toggle('hide', !isAD());
   document.getElementById('navSC').classList.toggle('hide', !isSC());
-  document.getElementById('navSO').classList.toggle('hide', isSC());
+  document.getElementById('navSO').classList.toggle('hide', isSC() || isAD());
+  const AV = ['adash', 'apend', 'aad', 'aleads'];
+  if (isAD()) { if (!AV.includes(VIEW)) VIEW = 'adash'; return renderAD(); }
+  if (AV.includes(VIEW)) VIEW = isSC() ? 'scdash' : 'dash';
   if (isSC()) { if (!/^sc|^callagain$|^qual$|^notq$|^all$/.test(VIEW)) VIEW = 'scdash'; }
   else if (/^sc|^callagain$|^qual$|^notq$|^all$/.test(VIEW)) VIEW = 'dash';
   if (isSC()) return renderSC();
@@ -293,6 +327,7 @@ function renderAll() {
 const TITLES = { dash: 'Dashboard', today: "Today's Plan", pending: 'Pending Now', received: 'SC Qualified (Received)', progress: 'In Progress',
   soq: 'SO Qualified', orders: 'Orders Received', lost: 'Lost', visits: 'Shop Visits', samples: 'Samples Given' };
 function show(v) {
+  if (isAD()) return showAD(v);
   if (isSC()) return showSC(v);
   VIEW = v; side(false); document.getElementById('title').textContent = TITLES[v];
   document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
@@ -357,7 +392,7 @@ function card(l) {
     '<span>Meets <b>' + (l.meets || 0) + '</b></span><span>Visits <b>' + (l.visits || 0) + '</b></span><span>Samples <b>' + (l.samples || 0) + '</b></span>' +
     (l.orders ? '<span>Orders <b>' + l.orders + ' · ' + rs(l.val) + '</b></span>' : '') + '</div>' +
     '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 Call</a><a class="wa" href="https://wa.me/91' + ph + '" target="_blank">💬 WhatsApp</a>' : '') +
-    '<button class="upd" onclick="openLead(\'' + esc(l.id) + '\')">✏️ Update</button></div></div>';
+    '<button class="upd" onclick="openLead(\'' + esc(l.id) + '\')">' + (D.viewAs ? '👁 View' : '✏️ Update') + '</button></div></div>';
 }
 function histCard(h, v) {
   const l = lead(h[1]);
@@ -371,8 +406,9 @@ function histCard(h, v) {
 }
 
 // ---------- drawer ----------
-function openLead(id) { CUR = lead(id); DTAB = isSC() ? 'det' : 'upd';
-  document.querySelector('.dtab[data-t=upd]').style.display = isSC() ? 'none' : '';
+function openLead(id) { const ro = isSC() || isAD() || (D && D.viewAs); CUR = lead(id); DTAB = ro ? 'det' : 'upd';
+  document.querySelector('.dtab[data-t=upd]').style.display = ro ? 'none' : '';
+  document.querySelector('.dtab[data-t=his]').style.display = isAD() ? 'none' : '';
   F = { type: CUR.st === 'SO_FU' ? 'Follow-up' : 'Team Meet', visit: false, sample: false, shopPhoto: null, samplePhoto: null, location: '' };
   document.getElementById('dTitle').textContent = CUR.party;
   document.getElementById('dSub').textContent = CUR.id + ' · ' + (CUR.city || '') + ' · ' + (CUR.stText || '');
@@ -382,6 +418,7 @@ document.querySelectorAll('.dtab').forEach(b => b.onclick = () => { DTAB = b.dat
 function drawTab() {
   document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('on', b.dataset.t === DTAB));
   const b = document.getElementById('dBody'), l = CUR;
+  if (DTAB === 'det' && isAD()) { b.innerHTML = adDetails(l); return; }
   if (DTAB === 'det' && isSC()) { b.innerHTML = scDetails(l); return; }
   if (DTAB === 'det') {
     const kv = [['Contact', l.person], ['Phone', l.phone], ['City / Area', l.city], ['Source', l.src], ['SC', l.sc], ['SC last status', l.scLast],
@@ -567,6 +604,178 @@ function scDetails(l) {
     '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
     (so.length ? '<h3 style="margin:16px 0 4px;font-size:14px">🤝 Sales Officer progress</h3><div class="box kv">' + so.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' : '') +
     (l.shop ? '<a class="ph" href="' + esc(l.shop) + '" target="_blank">📷 Shop photo</a> ' : '') + (l.samplePh ? '<a class="ph" href="' + esc(l.samplePh) + '" target="_blank">📦 Sample photo</a>' : '');
+}
+
+// ---------- ADMIN / OWNER VIEW ----------
+// hist: 0 ts,1 id,2 step,3 by,4 role,5 out,6 delay,7 onTime,8 visit,9 sample,10 order,11 value,12 orderDate,13 assignedSO,14 meetDone,15 result
+function adLists() {
+  const r = range(), L = D.leads, H = D.hist, inP = L.filter(l => inR(l.d, r));
+  const adP = D.ad.filter(a => inR(a.t, r));
+  const hP = H.filter(h => inR(h[0], r)), ord = H.filter(h => h[10] === 1 && inR(h[12] || h[0], r));
+  const open = L.filter(l => ['SC', 'SO_MEET', 'SO_FU'].includes(l.st));
+  const over = open.filter(l => l.pl && officeH(l.pl, D.now) > 0);
+  const sc = [...new Set(D.lists.sc.concat(L.map(l => l.sc)).filter(Boolean))];
+  const so = [...new Set(D.lists.so.concat(L.map(l => l.so)).filter(Boolean))];
+  const resp = inP.filter(l => l.adT && l.d >= l.adT).map(l => officeH(l.adT, l.d));
+  return { r, L, H, inP, adP, hP, ord, open, over, sc, so, resp,
+    backlog: D.ad.filter(a => !a.lead).sort((a, b) => (a.t || 0) - (b.t || 0)) };
+}
+function renderAD() {
+  document.getElementById('meName').textContent = D.me;
+  document.getElementById('meAv').textContent = D.me.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const X = adLists(), set = (id, n) => document.getElementById('c-' + id).textContent = n;
+  set('apend', X.over.length); set('aad', X.backlog.length); set('aleads', X.L.length);
+  document.getElementById('navTeam').innerHTML = (D.team || []).map(u => {
+    const n = u.role === 'SC' ? X.L.filter(l => l.sc === u.name && l.st === 'SC').length : X.L.filter(l => l.so === u.name && (l.st === 'SO_MEET' || l.st === 'SO_FU')).length;
+    return '<div class="nav" onclick="viewAs(\'' + esc(u.name).replace(/'/g, "\\'") + '\')"><span class="ic">' + (u.role === 'SC' ? '📞' : '🤝') + '</span>' + esc(u.name) +
+      ' <span style="font-size:10px;font-weight:800;opacity:.7;margin-left:4px">' + u.role + '</span><span class="cnt">' + n + '</span></div>'; }).join('') ||
+    '<div class="small" style="color:#8796b5;padding:6px 10px">No SC / SO users</div>';
+  showAD(VIEW);
+}
+const AD_TITLES = { adash: 'Owner Dashboard', apend: 'Pending (All Team)', aad: 'Ad Leads Not Entered', aleads: 'All Leads' };
+const avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null);
+function tbl(head, rows, foot) {
+  return '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>' + head.map((h, i) =>
+    '<th style="text-align:' + (i ? 'right' : 'left') + ';padding:8px;border-bottom:2px solid #e5e9f1;color:#6a7386;font-size:11px;text-transform:uppercase">' + h + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map((c, i) => '<td style="padding:8px;border-bottom:1px solid #eef1f6;text-align:' + (i ? 'right' : 'left') +
+    (i ? '' : ';font-weight:700') + '">' + c + '</td>').join('') + '</tr>').join('') +
+    (foot ? '<tr>' + foot.map((c, i) => '<td style="padding:8px;font-weight:800;background:#f6f8fd;text-align:' + (i ? 'right' : 'left') + '">' + c + '</td>').join('') + '</tr>' : '') +
+    '</tbody></table></div>';
+}
+function showAD(v) {
+  VIEW = v; side(false); document.getElementById('title').textContent = AD_TITLES[v] || 'Owner Dashboard';
+  document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
+  const X = adLists(), el = document.getElementById('view');
+  const periodBar = '<div class="chips">' + ['Today', 'This Week', 'This Month', 'Last Month', 'All Time'].map(p =>
+    '<button class="chipbtn' + (p === PERIOD ? ' on' : '') + '" onclick="PERIOD=\'' + p + '\';renderAll()">' + p + '</button>').join('') + '</div>';
+  if (v === 'adash') { el.innerHTML = periodBar + '<div class="small" style="margin:-6px 0 12px">Counts for <b>' + PERIOD +
+    '</b> · Pending / Overdue / Not entered are live (now)</div>' + adDash(X); return; }
+  let cards = '', note = '';
+  if (v === 'apend') {
+    const rows = X.open.slice().sort((a, b) => (a.pl || 0) - (b.pl || 0));
+    note = 'Every open lead, oldest planned first — red = overdue (office hours 10–7, Sunday off)';
+    cards = rows.map(adCard).join('');
+  }
+  if (v === 'aad') {
+    note = 'Ad leads (Delhi tab) not yet punched by any SC — oldest first';
+    cards = X.backlog.map(a => { const ph = String(a.phone).replace(/\D/g, '').slice(-10), age = a.t ? officeH(a.t, D.now) : 0;
+      return '<div class="lead" style="--lc:' + (age > 4 ? '#e5484d' : '#f0a020') + '" data-s="' + esc([a.shop, a.name, a.phone, a.area].join(' ').toLowerCase()) + '">' +
+        '<div class="lhead"><div><b>' + esc(a.shop || a.name) + '</b><div class="sub">' + esc(a.name) + ' · ' + esc(a.area) + ' · ' + esc(a.pf) + '</div></div>' +
+        '<span class="tag ' + (age > 4 ? 't-over' : 't-today') + '">WAITING ' + age.toFixed(1) + 'h</span></div>' +
+        '<div class="lmeta"><span>Received <b>' + fDT(a.t) + '</b></span></div>' +
+        '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 Call</a><a class="wa" href="https://wa.me/91' + ph + '" target="_blank">💬 WhatsApp</a>' : '') + '</div></div>'; }).join('');
+  }
+  if (v === 'aleads') { note = 'All leads in the FMS'; cards = X.L.slice().sort((a, b) => b.d - a.d).map(adCard).join(''); }
+  el.innerHTML = '<div class="small" style="margin-bottom:10px">' + note + '</div><input class="search" id="q" placeholder="Search party, lead ID, phone, city, SC, SO…" oninput="filterCards()">' +
+    '<div id="cards">' + (cards || '<div class="empty">Nothing here 🎉</div>') + '</div>';
+}
+function adCard(l) {
+  const ov = l.pl && officeH(l.pl, D.now) > 0;
+  const tag = l.st === 'WON' ? '<span class="tag t-won">ORDER ' + rs(l.val) + '</span>' : l.st === 'LOST' ? '<span class="tag t-lost">' + (l.qual === 'NQ' ? 'NOT QUALIFIED' : 'LOST BY SO') + '</span>'
+    : '<span class="tag ' + (ov ? 't-over' : 't-up') + '">' + esc(l.stText) + (ov ? ' · OVERDUE' : '') + '</span>';
+  const ph = String(l.phone || '').replace(/\D/g, '').slice(-10);
+  return '<div class="lead" style="--lc:' + (ov ? '#e5484d' : l.st === 'WON' ? '#1e9e6a' : l.st === 'LOST' ? '#9aa3b5' : '#2f6fde') + '" data-s="' +
+    esc([l.id, l.party, l.city, l.phone, l.sc, l.so].join(' ').toLowerCase()) + '"><div class="lhead"><div><b>' + esc(l.party) + '</b><div class="sub">' + esc(l.id) + ' · ' +
+    esc(l.city) + '</div></div>' + tag + '</div><div class="lmeta"><span>SC <b>' + esc(l.sc || '—') + '</b></span>' + (l.so ? '<span>SO <b>' + esc(l.so) + '</b></span>' : '') +
+    '<span>Lead <b>' + fD(l.d) + '</b></span>' + (l.pl ? '<span>Planned <b>' + fDT(l.pl) + '</b></span>' : '') + (l.meets ? '<span>Meets <b>' + l.meets + '</b></span>' : '') + '</div>' +
+    '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 Call</a>' : '') + '<button onclick="openLead(\'' + esc(l.id) + '\')">Details</button></div></div>';
+}
+function adDetails(l) {
+  const kv = [['Phone', l.phone], ['City', l.city], ['Source', l.src], ['SC', l.sc], ['Lead date', fDT(l.d)], ['Ad received', fDT(l.adT)],
+    ['SC response', l.adT ? officeH(l.adT, l.d) + ' office h' : ''], ['Status', l.stText], ['SO', l.so], ['Handed to SO', fDT(l.ho)], ['Meets', String(l.meets || 0)],
+    ['Visits', String(l.visits || 0)], ['Samples', String(l.samples || 0)], ['Orders', l.orders ? l.orders + ' · ' + rs(l.val) : ''], ['Lost reason', l.lost], ['Last remarks', l.rem]]
+    .filter(x => x[1] && x[1] !== '—');
+  const STEP = { 1: 'Lead Entry', 2: 'SC Call', 3: 'Team Meet', 4: 'SO Follow-up' };
+  const H = D.hist.filter(h => h[1] === l.id).sort((a, b) => b[0] - a[0]);
+  return '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
+    '<h3 style="margin:16px 0 6px;font-size:14px">History</h3><div class="tl">' + H.map(h => '<div class="tli"><b>' + STEP[h[2]] + ' · ' + esc(h[15]) + '</b><div class="sub">' +
+    fDT(h[0]) + ' · ' + esc(h[3]) + (h[6] != null ? ' · delay ' + h[6] + 'h' : '') + '</div></div>').join('') + '</div>';
+}
+function adDash(X) {
+  const L = X.L, inP = X.inP, ad = X.adP, entered = ad.filter(a => a.lead).length;
+  const Q = inP.filter(l => l.qual === 'Q'), NQ = inP.filter(l => l.qual === 'NQ');
+  const meets = X.hP.filter(h => h[14] === 1).length, visits = X.hP.filter(h => h[8] === 1).length, samples = X.hP.filter(h => h[9] === 1).length;
+  const ordVal = X.ord.reduce((a, h) => a + h[11], 0), conv = inP.filter(l => l.orders > 0).length;
+  const calls = X.hP.filter(h => h[2] !== 3).length, rt = avg(X.resp);
+  const K = [
+    ['Ad Leads Received', ad.length, 'From Ad Leads tab', '#1877f2', ''],
+    ['Entered by SC', entered, pc(entered, ad.length) + ' of ad leads', '#2f6fde', ''],
+    ['Not Entered (now)', X.backlog.length, 'Waiting for SC', X.backlog.length ? '#e5484d' : '#1e9e6a', 'aad'],
+    ['Leads Punched', inP.length, 'All sources', '#15294d', 'aleads'],
+    ['Qualified → SO', Q.length, pc(Q.length, inP.length) + ' qualification', '#1e9e6a', ''],
+    ['Not Qualified', NQ.length, pc(NQ.length, inP.length) + ' of leads', '#6a7386', ''],
+    ['Call Again (now)', L.filter(l => l.st === 'SC').length, 'With SCs', '#0e7c86', 'apend'],
+    ['Overdue (now)', X.over.length, 'All team, office hours', X.over.length ? '#e5484d' : '#1e9e6a', 'apend'],
+    ['Team Meets Done', meets, visits + ' shop visits · ' + samples + ' samples', '#14a3a0', ''],
+    ['Orders', X.ord.length, rs(ordVal), '#f0a020', ''],
+    ['Lead → Order %', pc(conv, inP.length), 'MECA: ' + pc(X.ord.length, calls), '#d98a00', ''],
+    ['SC Response Time', rt == null ? '—' : rt + 'h', 'Ad received → SC entry (office h)', '#7c5cff', ''],
+  ];
+  const kp = '<div class="kgrid">' + K.map(k => '<div class="kpi" style="--c:' + k[3] + '" ' + (k[4] ? 'onclick="showAD(\'' + k[4] + '\')"' : '') + '><div class="t">' + k[0] +
+    '</div><div class="v">' + k[1] + '</div><div class="s">' + esc(k[2]) + '</div></div>').join('') + '</div>';
+  // funnel
+  const F = [['Ad Leads', ad.length, '#1877f2'], ['Entered by SC', entered, '#2f6fde'], ['Qualified → SO', Q.length, '#1e9e6a'],
+    ['Team Meet Done', inP.filter(l => l.meets > 0).length, '#14a3a0'], ['Ordered', conv, '#f0a020']];
+  const mx = Math.max(1, ...F.map(f => f[1]));
+  const fun = '<div class="card funnel"><h3>🔻 Funnel — ' + PERIOD + '</h3>' + F.map((f, i) => '<div class="row"><div class="lbl">' + f[0] + '</div><div class="bar"><i style="width:' +
+    (f[1] / mx * 100) + '%;background:' + f[2] + '"></i></div><div class="n">' + f[1] + (i ? ' <span class="small">(' + pc(f[1], F[i - 1][1]) + ')</span>' : '') + '</div></div>').join('') + '</div>';
+  // SC → SO matrix (hand-offs in period)
+  const hand = X.hP.filter(h => h[5] === 'HAND');
+  const sos = [...new Set(X.so.concat(hand.map(h => h[13])).filter(Boolean))];
+  const scs = [...new Set(X.sc.concat(hand.map(h => h[3])).filter(Boolean))];
+  const cell = (sc, so) => hand.filter(h => h[3] === sc && h[13] === so).length;
+  const ordFrom = (sc, so) => { const ids = new Set(hand.filter(h => h[3] === sc && h[13] === so).map(h => h[1])); return L.filter(l => ids.has(l.id) && l.orders > 0).length; };
+  const mRows = scs.map(sc => [esc(sc)].concat(sos.map(so => { const n = cell(sc, so), o = ordFrom(sc, so); return n ? '<b>' + n + '</b>' + (o ? ' <span class="small">(' + o + ' order)</span>' : '') : '—'; }),
+    ['<b>' + hand.filter(h => h[3] === sc).length + '</b>']));
+  const mFoot = ['Total received'].concat(sos.map(so => hand.filter(h => h[13] === so).length), [hand.length]);
+  const story = sos.filter(so => hand.some(h => h[13] === so)).map(so => '<b>' + esc(so) + '</b> received ' + hand.filter(h => h[13] === so).length + ' lead(s): ' +
+    scs.filter(sc => cell(sc, so)).map(sc => esc(sc) + ' ' + cell(sc, so)).join(', ')).join(' · ');
+  const matrix = '<div class="card"><h3>🔀 Lead Hand-off — SC ➜ SO (' + PERIOD + ')</h3>' + (story ? '<div class="small" style="margin-bottom:8px">' + story + '</div>' : '') +
+    tbl(['SC ↓ / SO →'].concat(sos.map(esc), ['Total given']), mRows, mFoot) + '</div>';
+  // SC table
+  const scRows = X.sc.map(sc => {
+    const mine = inP.filter(l => l.sc === sc), q = mine.filter(l => l.qual === 'Q').length, nq = mine.filter(l => l.qual === 'NQ').length;
+    const ca = L.filter(l => l.sc === sc && l.st === 'SC'), ov = ca.filter(l => l.pl && officeH(l.pl, D.now) > 0).length;
+    const c = X.hP.filter(h => h[3] === sc && h[4] === 'SC').length, rt = avg(mine.filter(l => l.adT && l.d >= l.adT).map(l => officeH(l.adT, l.d)));
+    return [esc(sc), mine.length, '<b style="color:#1e9e6a">' + q + '</b>', nq, ca.length, pc(q, mine.length), c, rt == null ? '—' : rt + 'h', ov ? '<b style="color:#e5484d">' + ov + '</b>' : '0'];
+  });
+  const scT = '<div class="card"><h3>📞 Sales Coordinators — ' + PERIOD + '</h3>' + tbl(['SC', 'Leads', 'Qualified → SO', 'Not Qual.', 'Call Again', 'Qual. %', 'Calls', 'Avg Response', 'Overdue'], scRows) + '</div>';
+  // SO table
+  const soRows = X.so.map(so => {
+    const ev = X.hP.filter(h => h[3] === so && h[4] === 'SO'), rec = X.hP.filter(h => h[5] === 'HAND' && h[13] === so).length;
+    const o = X.ord.filter(h => h[3] === so), open = L.filter(l => l.so === so && (l.st === 'SO_MEET' || l.st === 'SO_FU'));
+    const ov = open.filter(l => l.pl && officeH(l.pl, D.now) > 0).length;
+    return [esc(so), rec, ev.filter(h => h[14] === 1).length, ev.filter(h => h[8] === 1).length, ev.filter(h => h[9] === 1).length, ev.filter(h => h[2] === 4).length,
+      '<b style="color:#1e9e6a">' + o.length + '</b>', rs(o.reduce((a, h) => a + h[11], 0)), ev.filter(h => h[5] === 'CLOSE').length, open.length, ov ? '<b style="color:#e5484d">' + ov + '</b>' : '0'];
+  });
+  const soT = '<div class="card"><h3>🤝 Sales Officers — ' + PERIOD + '</h3>' + tbl(['SO', 'Received', 'Meets', 'Visits', 'Samples', 'Follow-ups', 'Orders', 'Value', 'Lost', 'In Progress', 'Overdue'], soRows) + '</div>';
+  // not qualified reasons
+  const rc = {}; NQ.forEach(l => { const k = l.lost || 'Not given'; rc[k] = (rc[k] || 0) + 1; });
+  const rk = Object.keys(rc).sort((a, b) => rc[b] - rc[a]), rmx = Math.max(1, ...rk.map(k => rc[k]));
+  const reasons = '<div class="card funnel"><h3>✖️ Not Qualified — Reasons</h3>' + (rk.length ? rk.map(k => '<div class="row"><div class="lbl">' + esc(k) + '</div><div class="bar"><i style="width:' +
+    (rc[k] / rmx * 100) + '%;background:#9aa3b5"></i></div><div class="n">' + rc[k] + ' <span class="small">(' + pc(rc[k], NQ.length) + ')</span></div></div>').join('') : '<div class="small">None in this period.</div>') + '</div>';
+  // platform split
+  const pfRow = (name, src) => { const a = ad.filter(x => x.pf === name), m = inP.filter(l => l.src === src);
+    return [name, a.length, m.length, m.filter(l => l.qual === 'Q').length, pc(m.filter(l => l.qual === 'Q').length, m.length), m.filter(l => l.orders > 0).length]; };
+  const pf = '<div class="card"><h3>📣 Facebook vs Instagram</h3>' + tbl(['Platform', 'Ad Leads', 'Entered', 'Qualified', 'Qual. %', 'Ordered'],
+    [pfRow('Facebook', 'Facebook Ads'), pfRow('Instagram', 'Instagram Ads')]) + '</div>';
+  // 14-day trend
+  const d0 = dayN(D.now), days = []; for (let i = 13; i >= 0; i--) days.push(d0 - i);
+  const dc = (arr, f) => days.map(d => arr.filter(x => f(x) && dayN(f(x)) === d).length);
+  const tA = dc(D.ad, a => a.t), tE = dc(L, l => l.d), tQ = dc(X.H.filter(h => h[5] === 'HAND'), h => h[0]), tM = dc(X.H.filter(h => h[14] === 1), h => h[0]),
+    tO = dc(X.H.filter(h => h[10] === 1), h => h[12] || h[0]);
+  const tmx = Math.max(1, ...tA, ...tE);
+  const trend = '<div class="card"><h3>📈 Last 14 Days</h3>' + tbl(['Day', 'Ad Leads', 'Entered', 'Qualified', 'Meets', 'Orders', ''],
+    days.map((d, i) => [fD(d * DAY - IST + 12 * 3600e3).replace(/ \d{4}$/, ''), tA[i], tE[i], tQ[i], tM[i], tO[i],
+      '<div class="mini" style="display:inline-block;width:120px;height:8px;background:#eef1f6;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:' +
+      (tA[i] / tmx * 100) + '%;background:#1877f2"></i></div>']).reverse()) + '</div>';
+  // backlog ageing
+  const B = X.backlog.map(a => a.t ? officeH(a.t, D.now) : 0);
+  const age = [['< 1 h', B.filter(x => x < 1).length], ['1 – 4 h', B.filter(x => x >= 1 && x < 4).length], ['4 – 9 h (same day)', B.filter(x => x >= 4 && x < 9).length],
+    ['> 1 working day', B.filter(x => x >= 9).length]];
+  const ageing = '<div class="card"><h3>⏳ Ad Leads Not Entered — Ageing (' + X.backlog.length + ')</h3>' + tbl(['Waiting (office hours)', 'Leads'], age) +
+    (X.backlog.length ? '<button class="icon-btn" style="margin-top:10px" onclick="showAD(\'aad\')">Open list</button>' : '') + '</div>';
+  return kp + fun + matrix + scT + soT + '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:0">' + reasons + pf + '</div>' + trend + ageing;
 }
 
 // ---------- nav ----------
