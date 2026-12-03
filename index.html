@@ -135,7 +135,19 @@ main{flex:1;margin-left:250px;min-width:0}
 <!-- APP -->
 <div id="app" class="hide">
   <aside id="side">
-    <div class="me"><div class="av" id="meAv">S</div><div><b id="meName">—</b><span>Sales Officer</span></div></div>
+    <div class="me"><div class="av" id="meAv">S</div><div><b id="meName">—</b><span id="meRole">Sales Officer</span></div></div>
+    <div id="navSC" class="hide">
+    <div class="navsec">Overview</div>
+    <div class="nav" data-v="scdash"><span class="ic">📊</span>Dashboard</div>
+    <div class="nav" data-v="sctoday"><span class="ic">📞</span>Today's Calls<span class="cnt red" id="c-sctoday">0</span></div>
+    <div class="navsec">My Leads</div>
+    <div class="nav" data-v="callagain"><span class="ic">🔁</span>Call Again<span class="cnt" id="c-callagain">0</span></div>
+    <div class="nav" data-v="qual"><span class="ic">✅</span>Qualified → SO<span class="cnt" id="c-qual">0</span></div>
+    <div class="nav" data-v="notq"><span class="ic">✖️</span>Not Qualified<span class="cnt" id="c-notq">0</span></div>
+    <div class="nav" data-v="scorders"><span class="ic">💰</span>Orders from My Leads<span class="cnt" id="c-scorders">0</span></div>
+    <div class="nav" data-v="all"><span class="ic">📋</span>All My Leads<span class="cnt" id="c-all">0</span></div>
+    </div>
+    <div id="navSO">
     <div class="navsec">Overview</div>
     <div class="nav" data-v="dash"><span class="ic">📊</span>Dashboard</div>
     <div class="nav" data-v="today"><span class="ic">📅</span>Today's Plan<span class="cnt" id="c-today">0</span></div>
@@ -149,6 +161,7 @@ main{flex:1;margin-left:250px;min-width:0}
     <div class="navsec">Field Work</div>
     <div class="nav" data-v="visits"><span class="ic">🏪</span>Shop Visits<span class="cnt" id="c-visits">0</span></div>
     <div class="nav" data-v="samples"><span class="ic">📦</span>Samples Given<span class="cnt" id="c-samples">0</span></div>
+    </div>
     <div class="navsec">&nbsp;</div>
     <div class="nav" onclick="logout()"><span class="ic">🚪</span>Logout</div>
   </aside>
@@ -260,7 +273,14 @@ function lists() {
 const lead = id => D.leads.find(l => l.id === id) || { id, party: id };
 
 // ---------- render ----------
+const isSC = () => D && D.role === 'SC';
 function renderAll() {
+  document.getElementById('meRole').textContent = isSC() ? 'Sales Coordinator' : 'Sales Officer';
+  document.getElementById('navSC').classList.toggle('hide', !isSC());
+  document.getElementById('navSO').classList.toggle('hide', isSC());
+  if (isSC()) { if (!/^sc|^callagain$|^qual$|^notq$|^all$/.test(VIEW)) VIEW = 'scdash'; }
+  else if (/^sc|^callagain$|^qual$|^notq$|^all$/.test(VIEW)) VIEW = 'dash';
+  if (isSC()) return renderSC();
   document.getElementById('meName').textContent = D.me;
   document.getElementById('meAv').textContent = D.me.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const X = lists();
@@ -273,6 +293,7 @@ function renderAll() {
 const TITLES = { dash: 'Dashboard', today: "Today's Plan", pending: 'Pending Now', received: 'SC Qualified (Received)', progress: 'In Progress',
   soq: 'SO Qualified', orders: 'Orders Received', lost: 'Lost', visits: 'Shop Visits', samples: 'Samples Given' };
 function show(v) {
+  if (isSC()) return showSC(v);
   VIEW = v; side(false); document.getElementById('title').textContent = TITLES[v];
   document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
   const X = lists(), el = document.getElementById('view');
@@ -350,7 +371,8 @@ function histCard(h, v) {
 }
 
 // ---------- drawer ----------
-function openLead(id) { CUR = lead(id); DTAB = 'upd';
+function openLead(id) { CUR = lead(id); DTAB = isSC() ? 'det' : 'upd';
+  document.querySelector('.dtab[data-t=upd]').style.display = isSC() ? 'none' : '';
   F = { type: CUR.st === 'SO_FU' ? 'Follow-up' : 'Team Meet', visit: false, sample: false, shopPhoto: null, samplePhoto: null, location: '' };
   document.getElementById('dTitle').textContent = CUR.party;
   document.getElementById('dSub').textContent = CUR.id + ' · ' + (CUR.city || '') + ' · ' + (CUR.stText || '');
@@ -360,6 +382,7 @@ document.querySelectorAll('.dtab').forEach(b => b.onclick = () => { DTAB = b.dat
 function drawTab() {
   document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('on', b.dataset.t === DTAB));
   const b = document.getElementById('dBody'), l = CUR;
+  if (DTAB === 'det' && isSC()) { b.innerHTML = scDetails(l); return; }
   if (DTAB === 'det') {
     const kv = [['Contact', l.person], ['Phone', l.phone], ['City / Area', l.city], ['Source', l.src], ['SC', l.sc], ['SC last status', l.scLast],
       ['Business', l.biz], ['Pitch response', l.pitch], ['Investment', l.inv], ['Documents', l.docs], ['Temperature', l.temp], ['Lead date', fD(l.d)],
@@ -441,6 +464,109 @@ function save() {
     shopPhoto: F.visit ? F.shopPhoto : null, sample: !!F.sample, sampleDetails: F.sampleDetails || '', samplePhoto: F.sample ? F.samplePhoto : null, location: F.location || '' };
   run('soSubmit', [TOKEN, p], txt => { D = JSON.parse(txt); busy(false); closeDrawer(); renderAll(); toast('✅ Update saved for ' + CUR.party); },
     e => { btn.disabled = false; btn.textContent = 'Save Update'; err(e.message || String(e)); });
+}
+
+// ---------- SC VIEW (Sales Coordinator login) ----------
+// lead.qual: Q = qualified → SO, NQ = not qualified, CA = call again (with SC)
+function planStat(l) { if (!l.pl) return 'up'; if (officeH(l.pl, D.now) > 0) return 'over'; if (dayN(l.pl) <= dayN(D.now)) return 'today'; return 'up'; }
+function scLists() {
+  const r = range(), L = D.leads, inP = L.filter(l => inR(l.d, r));
+  const myCalls = D.hist.filter(h => h[3] === D.me && h[4] === 'SC' && inR(h[0], r));
+  const ca = L.filter(l => l.qual === 'CA').sort((a, b) => (a.pl || 0) - (b.pl || 0));
+  const qualAll = L.filter(l => l.qual === 'Q');
+  return { r, inP, myCalls, ca,
+    punched: inP, q: inP.filter(l => l.qual === 'Q'), nq: inP.filter(l => l.qual === 'NQ'),
+    today: ca.filter(l => ['over', 'today'].includes(planStat(l))), over: ca.filter(l => planStat(l) === 'over'),
+    qualAll, ordered: qualAll.filter(l => l.orders > 0), met: qualAll.filter(l => l.meets > 0),
+    soLost: qualAll.filter(l => l.st === 'LOST') };
+}
+function renderSC() {
+  document.getElementById('meName').textContent = D.me;
+  document.getElementById('meAv').textContent = D.me.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const X = scLists(), set = (id, n) => document.getElementById('c-' + id).textContent = n;
+  set('sctoday', X.today.length); set('callagain', X.ca.length); set('qual', X.q.length); set('notq', X.nq.length);
+  set('scorders', X.ordered.length); set('all', X.punched.length);
+  showSC(VIEW);
+}
+const SC_TITLES = { scdash: 'Dashboard', sctoday: "Today's Calls", callagain: 'Call Again', qual: 'Qualified → SO', notq: 'Not Qualified',
+  scorders: 'Orders from My Leads', all: 'All My Leads' };
+function showSC(v) {
+  VIEW = v; side(false); document.getElementById('title').textContent = SC_TITLES[v] || 'Dashboard';
+  document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
+  const X = scLists(), el = document.getElementById('view');
+  const periodBar = '<div class="chips">' + ['Today', 'This Week', 'This Month', 'Last Month', 'All Time'].map(p =>
+    '<button class="chipbtn' + (p === PERIOD ? ' on' : '') + '" onclick="PERIOD=\'' + p + '\';renderAll()">' + p + '</button>').join('') + '</div>';
+  if (v === 'scdash') { el.innerHTML = periodBar + '<div class="small" style="margin:-6px 0 12px">Counts for <b>' + PERIOD +
+    '</b> (by lead date) · Call Again / Today\'s Calls are live (now)</div>' + scDash(X); return; }
+  let rows = [], note = '', per = false;
+  if (v === 'sctoday') { rows = X.today; note = 'Call-again leads due today or overdue — call these first, then fill the Step 2 form'; }
+  if (v === 'callagain') { rows = X.ca; note = 'All your leads waiting for your next call'; }
+  if (v === 'qual') { rows = X.q; per = true; note = 'Leads you qualified and handed to a Sales Officer — with SO progress'; }
+  if (v === 'notq') { rows = X.nq; per = true; note = 'Leads you marked Not Qualified'; }
+  if (v === 'scorders') { rows = X.ordered; note = 'Your qualified leads that gave an order (all time)'; }
+  if (v === 'all') { rows = X.punched.slice().sort((a, b) => b.d - a.d); per = true; note = 'Every lead you punched'; }
+  el.innerHTML = (per ? periodBar : '') + '<div class="small" style="margin-bottom:10px">' + note + '</div>' +
+    '<input class="search" id="q" placeholder="Search party, lead ID, phone, city…" oninput="filterCards()">' +
+    '<div id="cards">' + (rows.length ? rows.map(scCard).join('') : '<div class="empty">Nothing here 🎉</div>') + '</div>';
+}
+function scDash(X) {
+  const val = X.ordered.reduce((a, l) => a + (l.val || 0), 0), s1 = X.myCalls.filter(h => h[2] === 1).length, s2 = X.myCalls.filter(h => h[2] === 2).length;
+  const K = [
+    ['Leads Punched', X.punched.length, 'Entered by you', '#15294d', 'all'],
+    ['Qualified → SO', X.q.length, 'Approved & handed to SO', '#1e9e6a', 'qual'],
+    ['Not Qualified', X.nq.length, 'Closed by you', '#6a7386', 'notq'],
+    ['Qualification %', pc(X.q.length, X.punched.length), X.q.length + ' of ' + X.punched.length + ' leads', '#7c5cff', ''],
+    ['Calls Made', X.myCalls.length, s1 + ' first calls + ' + s2 + ' follow-up calls', '#2f6fde', ''],
+    ['Call Again (now)', X.ca.length, 'Waiting for your call', '#0e7c86', 'callagain'],
+    ["Today's Calls", X.today.length, X.over.length + ' overdue', '#e5484d', 'sctoday'],
+    ['Team Leads (all SCs)', D.team.filter(t => inR(t, X.r)).length, 'All leads punched by SCs', '#394155', ''],
+    ['SO Meets Done', X.met.length, 'Of your qualified leads (all time)', '#14a3a0', ''],
+    ['Orders from My Leads', X.ordered.length, rs(val), '#f0a020', 'scorders'],
+    ['Lost by SO', X.soLost.length, 'Your qualified leads lost later', '#9aa3b5', ''],
+    ['Lead → Order %', pc(X.ordered.length, X.qualAll.length), 'Qualified leads that ordered', '#d98a00', ''],
+  ];
+  const kp = K.map(k => '<div class="kpi" style="--c:' + k[3] + '" ' + (k[4] ? 'onclick="showSC(\'' + k[4] + '\')"' : '') + '><div class="t">' + k[0] +
+    '</div><div class="v" style="color:' + (k[0] === "Today's Calls" && X.over.length ? '#e5484d' : 'inherit') + '">' + k[1] + '</div><div class="s">' + esc(k[2]) + '</div></div>').join('');
+  const F = [['Leads Punched', X.punched.length, '#15294d'], ['Qualified → SO', X.q.length, '#1e9e6a'],
+    ['SO Meet Done', X.q.filter(l => l.meets > 0).length, '#14a3a0'], ['Ordered', X.q.filter(l => l.orders > 0).length, '#f0a020']];
+  const mx = Math.max(1, ...F.map(f => f[1]));
+  const fun = '<div class="card funnel"><h3>My Funnel — ' + PERIOD + '</h3>' + F.map(f => '<div class="row"><div class="lbl">' + f[0] + '</div><div class="bar"><i style="width:' +
+    (f[1] / mx * 100) + '%;background:' + f[2] + '"></i></div><div class="n">' + f[1] + '</div></div>').join('') + '</div>';
+  const td = '<div class="card"><h3>📞 Today\'s Calls (' + X.today.length + ')</h3>' + (X.today.length ? X.today.slice(0, 6).map(scCard).join('') :
+    '<div class="small">No calls due today.</div>') + (X.today.length > 6 ? '<button class="icon-btn" onclick="showSC(\'sctoday\')">View all</button>' : '') + '</div>';
+  const nf = D.newLeadForm ? '<a class="primary" style="display:block;text-align:center;text-decoration:none;margin:14px 0 0" href="' + esc(D.newLeadForm) +
+    '" target="_blank">➕ New Lead (Step 1 Form)</a>' : '';
+  return '<div class="kgrid">' + kp + '</div>' + nf + fun + td;
+}
+function scCard(l) {
+  let tag, col;
+  if (l.qual === 'Q') { tag = '<span class="tag t-won">QUALIFIED → ' + esc(l.so || 'SO') + '</span>'; col = '#1e9e6a'; }
+  else if (l.qual === 'NQ') { tag = '<span class="tag t-lost">NOT QUALIFIED</span>'; col = '#9aa3b5'; }
+  else { const st = planStat(l), dl = l.pl ? officeH(l.pl, D.now) : 0;
+    tag = { over: '<span class="tag t-over">CALL OVERDUE ' + dl.toFixed(1) + 'h</span>', today: '<span class="tag t-today">CALL TODAY</span>' }[st] || '<span class="tag t-up">CALL AGAIN</span>';
+    col = { over: '#e5484d', today: '#f0a020' }[st] || '#2f6fde'; }
+  const ph = String(l.phone || '').replace(/\D/g, '').slice(-10);
+  const soInfo = l.qual === 'Q' ? '<span>SO stage <b>' + esc(l.stText) + '</b></span><span>Meets <b>' + (l.meets || 0) + '</b></span><span>Visits <b>' + (l.visits || 0) +
+    '</b></span>' + (l.orders ? '<span>Orders <b>' + l.orders + ' · ' + rs(l.val) + '</b></span>' : '') : '';
+  return '<div class="lead" style="--lc:' + col + '" data-s="' + esc([l.id, l.party, l.city, l.phone, l.person].join(' ').toLowerCase()) + '">' +
+    '<div class="lhead"><div><b>' + esc(l.party) + '</b><div class="sub">' + esc(l.id) + ' · ' + esc(l.city) + (l.person ? ' · ' + esc(l.person) : '') + '</div></div>' + tag + '</div>' +
+    '<div class="lmeta"><span>Lead <b>' + fD(l.d) + '</b></span><span>My calls <b>' + ((l.sca || 0) + 1) + '</b></span>' +
+    (l.qual === 'CA' && l.pl ? '<span>Next call <b>' + fDT(l.pl) + '</b></span>' : '') + (l.qual === 'NQ' && l.lost ? '<span>Reason <b>' + esc(l.lost) + '</b></span>' : '') + soInfo + '</div>' +
+    '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 Call</a><a class="wa" href="https://wa.me/91' + ph + '" target="_blank">💬 WhatsApp</a>' : '') +
+    (l.link ? '<a class="upd" style="background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0" href="' + esc(l.link) + '" target="_blank">📝 Step 2 Form</a>' : '') +
+    '<button onclick="openLead(\'' + esc(l.id) + '\')">Details</button></div></div>';
+}
+function scDetails(l) {
+  const kv = [['Contact', l.person], ['Phone', l.phone], ['City / Area', l.city], ['Source', l.src], ['Your last status', l.scLast],
+    ['Business', l.biz], ['Pitch response', l.pitch], ['Investment', l.inv], ['Documents', l.docs], ['Temperature', l.temp], ['Lead date', fD(l.d)],
+    ['Not qualified reason', l.qual === 'NQ' ? l.lost : ''], ['Last remarks', l.rem]].filter(x => x[1]);
+  const so = l.qual === 'Q' ? [['Sales Officer', l.so], ['Handed over', fDT(l.ho)], ['Meeting mode', l.mode], ['SO stage', l.stText],
+    ['Meets done', String(l.meets || 0)], ['Shop visits', String(l.visits || 0)], ['Samples', String(l.samples || 0)], ['SO last result', l.soLast || l.meetRes],
+    ['Orders', l.orders ? l.orders + ' · ' + rs(l.val) : '—'], ['Lost reason (SO)', l.st === 'LOST' ? l.lost : '']].filter(x => x[1]) : [];
+  return (l.link ? '<a class="primary" style="display:block;text-align:center;text-decoration:none;margin:0 0 12px" href="' + esc(l.link) + '" target="_blank">📝 Update via Step 2 Form</a>' : '') +
+    '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
+    (so.length ? '<h3 style="margin:16px 0 4px;font-size:14px">🤝 Sales Officer progress</h3><div class="box kv">' + so.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' : '') +
+    (l.shop ? '<a class="ph" href="' + esc(l.shop) + '" target="_blank">📷 Shop photo</a> ' : '') + (l.samplePh ? '<a class="ph" href="' + esc(l.samplePh) + '" target="_blank">📦 Sample photo</a>' : '');
 }
 
 // ---------- nav ----------
