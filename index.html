@@ -110,6 +110,26 @@ main{flex:1;margin-left:250px;min-width:0}
 @keyframes s{to{transform:rotate(360deg)}}
 .formerr{background:#fff0f0;color:#b4232a;border-radius:10px;padding:10px 12px;font-weight:600;margin-top:12px;display:none}
 .small{font-size:12px;color:var(--muted)}
+/* beat / route plan */
+.plbar{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:14px;position:sticky;top:64px;z-index:5}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.plgrid label{margin:0 0 5px}
+.selno{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:12px;margin-right:8px}
+.pick{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.pick input{width:20px;height:20px;margin-top:2px;flex:none}
+.lead.sel{outline:2px solid var(--brand);background:#f3fbfb}
+.t-pool{background:#efe9ff;color:#5b3fd1} .t-route{background:#e3f6f1;color:#127a57}
+.beat{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.beat .card{margin-top:0}
+.stop{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f6}
+.stop:last-child{border-bottom:0}
+.stop .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:#e8f0ff;color:#2453b8;flex:none}
+.stop.done .n{background:#dff5ea;color:#127a57} .stop.miss .n{background:#fde7e8;color:#c0262d}
+.sobtns{display:flex;flex-wrap:wrap;gap:10px}
+.sobtn{flex:1;min-width:160px;border:0;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:800;font-size:14px;text-align:left}
+.sobtn span{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+.sobtn.pool{flex:0 0 auto;background:#efe9ff;color:#5b3fd1}
+.mapbtn{display:inline-block;margin-top:10px;padding:9px 12px;border-radius:10px;background:#e8f0ff;color:#2453b8;font-weight:800;text-decoration:none;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -137,15 +157,18 @@ main{flex:1;margin-left:250px;min-width:0}
   <aside id="side">
     <div class="me"><div class="av" id="meAv">S</div><div><b id="meName">—</b><span id="meRole">Sales Officer</span></div></div>
     <div id="navAD" class="hide">
-    <div class="navsec">Owner</div>
-    <div class="nav" data-v="adash"><span class="ic">📊</span>Owner Dashboard</div>
+    <div class="navsec" id="adSec">Owner</div>
+    <div class="nav" data-v="adash"><span class="ic">📊</span><span id="adDashLbl">Owner Dashboard</span></div>
     <div class="nav" data-v="apend"><span class="ic">⏰</span>Pending (All Team)<span class="cnt red" id="c-apend">0</span></div>
-    <div class="nav" data-v="aad"><span class="ic">📣</span>Ad Leads Not Entered<span class="cnt" id="c-aad">0</span></div>
+    <div class="nav" data-v="aad" id="navAad"><span class="ic">📣</span>Ad Leads Not Entered<span class="cnt" id="c-aad">0</span></div>
     <div class="nav" data-v="aleads"><span class="ic">📋</span>All Leads<span class="cnt" id="c-aleads">0</span></div>
+    <div class="navsec">Beat / Route Plan</div>
+    <div class="nav" data-v="plan"><span class="ic">🧭</span>Assign &amp; Plan<span class="cnt" id="c-aplan">0</span></div>
+    <div class="nav" data-v="beat"><span class="ic">🗓</span>Beat Board</div>
     <div class="navsec">Team Dashboards (view as)</div>
     <div id="navTeam"></div>
     </div>
-    <div id="navBack" class="hide"><div class="nav" onclick="backToOwner()" style="background:rgba(240,160,32,.18);color:#fff"><span class="ic">⬅</span>Back to Owner</div></div>
+    <div id="navBack" class="hide"><div class="nav" onclick="backToOwner()" style="background:rgba(240,160,32,.18);color:#fff"><span class="ic">⬅</span>Back to my dashboard</div></div>
     <div id="navSC" class="hide">
     <div class="navsec">Overview</div>
     <div class="nav" data-v="scdash"><span class="ic">📊</span>Dashboard</div>
@@ -162,6 +185,12 @@ main{flex:1;margin-left:250px;min-width:0}
     <div class="nav" data-v="dash"><span class="ic">📊</span>Dashboard</div>
     <div class="nav" data-v="today"><span class="ic">📅</span>Today's Plan<span class="cnt" id="c-today">0</span></div>
     <div class="nav" data-v="pending"><span class="ic">⏰</span>Pending Now<span class="cnt red" id="c-pending">0</span></div>
+    <div class="nav" data-v="route"><span class="ic">🗺</span>My Route Today<span class="cnt" id="c-route">0</span></div>
+    <div id="navPlanSO" class="hide">
+    <div class="navsec">Beat / Route Plan</div>
+    <div class="nav" data-v="plan"><span class="ic">🧭</span>Assign &amp; Plan<span class="cnt red" id="c-plan" title="Leads not assigned yet (pool)">0</span></div>
+    <div class="nav" data-v="beat"><span class="ic">🗓</span>Beat Board</div>
+    </div>
     <div class="navsec">My Leads</div>
     <div class="nav" data-v="received"><span class="ic">📥</span>SC Qualified (Received)<span class="cnt" id="c-received">0</span></div>
     <div class="nav" data-v="progress"><span class="ic">🔄</span>In Progress<span class="cnt" id="c-progress">0</span></div>
@@ -181,7 +210,7 @@ main{flex:1;margin-left:250px;min-width:0}
       <button class="icon-btn" onclick="load()">⟳</button></div>
     <div id="viewBanner" class="hide" style="margin:12px 18px 0;padding:10px 14px;border-radius:12px;background:#fff3d6;color:#7a4d00;font-weight:700;
       display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="viewBannerTxt"></span><span style="flex:1"></span>
-      <button class="icon-btn" onclick="backToOwner()">⬅ Back to Owner</button></div>
+      <button class="icon-btn" onclick="backToOwner()">⬅ Back</button></div>
     <div class="content" id="view"></div>
   </main>
 </div>
@@ -282,7 +311,8 @@ function status(l) { if (l.st === 'WON') return 'won'; if (l.st === 'LOST') retu
 function lists() {
   const r = range(), H = myH(), mineOpen = D.leads.filter(l => l.mine && (l.st === 'SO_MEET' || l.st === 'SO_FU'));
   const receivedH = D.hist.filter(h => h[6] === 'HAND' && h[14] === D.me);
-  const rec = [...new Set(receivedH.filter(h => inR(h[0], r)).map(h => h[1]))];
+  const rec = [...new Set(receivedH.filter(h => inR(h[0], r)).map(h => h[1])
+    .concat((D.assignLog || []).filter(a => a.to === D.me && a.from !== D.me && inR(a.ts, r)).map(a => a.id)))];
   const soqIds = [...new Set(H.filter(h => inR(h[0], r) && SOQ.test(h[5])).map(h => h[1]))];
   const ordH = H.filter(h => h[11] === 1 && inR(h[13] || h[0], r));
   const lostH = H.filter(h => h[6] === 'CLOSE' && inR(h[0], r));
@@ -298,20 +328,28 @@ const lead = id => D.leads.find(l => l.id === id) || { id, party: id };
 
 // ---------- render ----------
 const isSC = () => D && D.role === 'SC';
-const isAD = () => D && D.role === 'ADMIN';
+const isAD = () => D && (D.role === 'ADMIN' || D.role === 'RADMIN');
+const isRA = () => D && D.role === 'RADMIN';
+const PV = ['plan', 'beat', 'route'];
+const canPlan = () => !!(D && D.assignTo && D.assignTo.length && !D.viewAs);
 function renderAll() {
   const va = !!(D && D.viewAs);
   document.getElementById('viewBanner').classList.toggle('hide', !va);
   document.getElementById('navBack').classList.toggle('hide', !va);
   if (va) document.getElementById('viewBannerTxt').textContent = '👁 Viewing as ' + D.me + ' (' + (D.role === 'SC' ? 'Sales Coordinator' : 'Sales Officer') +
     ') — exactly what they see · read-only';
-  document.getElementById('meRole').textContent = isAD() ? 'Admin · Owner' : isSC() ? 'Sales Coordinator' : 'Sales Officer';
+  document.getElementById('meRole').textContent = isRA() ? D.region + ' Admin' : isAD() ? 'Admin · Owner' : isSC() ? 'Sales Coordinator' :
+    'Sales Officer' + (D.region ? ' · ' + D.region : '');
+  document.getElementById('navAad').classList.toggle('hide', isRA());
+  document.getElementById('adSec').textContent = isRA() ? D.region + ' Admin' : 'Owner';
+  document.getElementById('adDashLbl').textContent = isRA() ? D.region + ' Dashboard' : 'Owner Dashboard';
+  document.getElementById('navPlanSO').classList.toggle('hide', !canPlan() || isAD() || isSC());
   document.getElementById('navAD').classList.toggle('hide', !isAD());
   document.getElementById('navSC').classList.toggle('hide', !isSC());
   document.getElementById('navSO').classList.toggle('hide', isSC() || isAD());
-  const AV = ['adash', 'apend', 'aad', 'aleads'];
-  if (isAD()) { if (!AV.includes(VIEW)) VIEW = 'adash'; return renderAD(); }
-  if (AV.includes(VIEW)) VIEW = isSC() ? 'scdash' : 'dash';
+  const AV = ['adash', 'apend', 'aad', 'aleads', 'plan', 'beat'];
+  if (isAD()) { if (!AV.includes(VIEW) || (isRA() && VIEW === 'aad')) VIEW = 'adash'; return renderAD(); }
+  if (AV.includes(VIEW) && !((VIEW === 'plan' || VIEW === 'beat') && canPlan() && !isSC())) VIEW = isSC() ? 'scdash' : 'dash';
   if (isSC()) { if (!/^sc|^callagain$|^qual$|^notq$|^all$/.test(VIEW)) VIEW = 'scdash'; }
   else if (/^sc|^callagain$|^qual$|^notq$|^all$/.test(VIEW)) VIEW = 'dash';
   if (isSC()) return renderSC();
@@ -320,6 +358,7 @@ function renderAll() {
   const X = lists();
   const set = (id, n) => document.getElementById('c-' + id).textContent = n;
   set('today', X.today.length); set('pending', X.pending.length); set('received', X.rec.length); set('progress', X.mineOpen.length);
+  set('route', routeFor(D.me, dayN(D.now)).length); if (canPlan()) set('plan', planScope().filter(l => isPoolName(l.so)).length);
   set('soq', X.soqIds.length); set('orders', X.ordH.length); set('lost', X.lostH.length); set('visits', X.visH.length); set('samples', X.samH.length);
   document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === VIEW));
   show(VIEW);
@@ -327,6 +366,7 @@ function renderAll() {
 const TITLES = { dash: 'Dashboard', today: "Today's Plan", pending: 'Pending Now', received: 'SC Qualified (Received)', progress: 'In Progress',
   soq: 'SO Qualified', orders: 'Orders Received', lost: 'Lost', visits: 'Shop Visits', samples: 'Samples Given' };
 function show(v) {
+  if (PV.includes(v)) return showPlan(v);
   if (isAD()) return showAD(v);
   if (isSC()) return showSC(v);
   VIEW = v; side(false); document.getElementById('title').textContent = TITLES[v];
@@ -340,7 +380,7 @@ function show(v) {
   if (v === 'today') { rows = X.today; note = 'Team Meets & follow-ups planned for today'; }
   if (v === 'pending') { rows = X.pending.sort((a, b) => (a.pl || 0) - (b.pl || 0)); note = 'Overdue + due today — do these first'; }
   if (v === 'progress') { rows = X.mineOpen.sort((a, b) => (a.pl || 0) - (b.pl || 0)); note = 'All your open leads'; }
-  if (v === 'received') { rows = X.rec.map(lead); note = 'Leads qualified by SC and assigned to you'; }
+  if (v === 'received') { rows = X.rec.map(lead); note = 'Leads qualified by SC and assigned to you (directly or from the pool)'; }
   if (v === 'soq') { rows = X.soqIds.map(lead); note = 'Meeting done & interested / sample / negotiation / order'; }
   if (v === 'orders') { rows = X.ordH; kind = 'order'; }
   if (v === 'lost') { rows = X.lostH; kind = 'hist'; }
@@ -378,7 +418,11 @@ function dash(X) {
     (f[1] / mx * 100) + '%;background:' + f[2] + '"></i></div><div class="n">' + f[1] + '</div></div>').join('') + '</div>';
   const td = '<div class="card"><h3>📅 Today\'s Plan (' + X.today.length + ')</h3>' + (X.today.length ? X.today.slice(0, 6).map(card).join('') : '<div class="small">No meetings or follow-ups planned today.</div>') +
     (X.today.length > 6 ? '<button class="icon-btn" onclick="show(\'today\')">View all</button>' : '') + '</div>';
-  return '<div class="kgrid">' + kp + '</div>' + fun + td;
+  const R = routeFor(D.me, dayN(D.now)), poolN = canPlan() ? planScope().filter(l => isPoolName(l.so)).length : 0;
+  const rt = '<div class="card"><h3>🗺 My Route Today (' + R.length + ')</h3>' + (R.length ? R.slice(0, 8).map((r, i) => stopRow(r, i)).join('') +
+    '<a class="mapbtn" target="_blank" href="' + mapsUrl(R.filter(r => !r.done).map(r => r.l)) + '">🧭 Open route in Google Maps</a>' : '<div class="small">No beat plan for today.</div>') +
+    (poolN ? '<button class="icon-btn" style="margin-top:10px" onclick="show(\'plan\')">📥 ' + poolN + ' lead(s) waiting in ' + esc(D.pool) + ' — assign</button>' : '') + '</div>';
+  return '<div class="kgrid">' + kp + '</div>' + rt + fun + td;
 }
 function card(l) {
   const st = status(l), dl = l.pl ? officeH(l.pl, D.now) : 0;
@@ -388,7 +432,8 @@ function card(l) {
   const ph = String(l.phone || '').replace(/\D/g, '').slice(-10);
   return '<div class="lead" style="--lc:' + col + '" data-s="' + esc([l.id, l.party, l.city, l.phone, l.person].join(' ').toLowerCase()) + '">' +
     '<div class="lhead"><div><b>' + esc(l.party) + '</b><div class="sub">' + esc(l.id) + ' · ' + esc(l.city) + (l.person ? ' · ' + esc(l.person) : '') + '</div></div>' + tag + '</div>' +
-    '<div class="lmeta"><span>Stage <b>' + esc(l.stText || '') + '</b></span>' + (l.pl ? '<span>Planned <b>' + fDT(l.pl) + '</b></span>' : '') +
+    '<div class="lmeta">' + (l.pool ? '<span class="tag t-pool">POOL · unassigned</span>' : '') + (l.visitAt ? '<span class="tag t-route">Route #' + esc(l.route || '–') +
+    ' · ' + fDT(l.visitAt) + '</span>' : '') + '<span>Stage <b>' + esc(l.stText || '') + '</b></span>' + (l.pl ? '<span>Planned <b>' + fDT(l.pl) + '</b></span>' : '') +
     '<span>Meets <b>' + (l.meets || 0) + '</b></span><span>Visits <b>' + (l.visits || 0) + '</b></span><span>Samples <b>' + (l.samples || 0) + '</b></span>' +
     (l.orders ? '<span>Orders <b>' + l.orders + ' · ' + rs(l.val) + '</b></span>' : '') + '</div>' +
     '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 Call</a><a class="wa" href="https://wa.me/91' + ph + '" target="_blank">💬 WhatsApp</a>' : '') +
@@ -624,7 +669,7 @@ function renderAD() {
   document.getElementById('meName').textContent = D.me;
   document.getElementById('meAv').textContent = D.me.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const X = adLists(), set = (id, n) => document.getElementById('c-' + id).textContent = n;
-  set('apend', X.over.length); set('aad', X.backlog.length); set('aleads', X.L.length);
+  set('apend', X.over.length); set('aad', X.backlog.length); set('aleads', X.L.length); set('aplan', planScope().filter(l => isPoolName(l.so)).length);
   document.getElementById('navTeam').innerHTML = (D.team || []).map(u => {
     const n = u.role === 'SC' ? X.L.filter(l => l.sc === u.name && l.st === 'SC').length : X.L.filter(l => l.so === u.name && (l.st === 'SO_MEET' || l.st === 'SO_FU')).length;
     return '<div class="nav" onclick="viewAs(\'' + esc(u.name).replace(/'/g, "\\'") + '\')"><span class="ic">' + (u.role === 'SC' ? '📞' : '🤝') + '</span>' + esc(u.name) +
@@ -632,7 +677,7 @@ function renderAD() {
     '<div class="small" style="color:#8796b5;padding:6px 10px">No SC / SO users</div>';
   showAD(VIEW);
 }
-const AD_TITLES = { adash: 'Owner Dashboard', apend: 'Pending (All Team)', aad: 'Ad Leads Not Entered', aleads: 'All Leads' };
+const AD_TITLES = { adash: 'Dashboard', apend: 'Pending (All Team)', aad: 'Ad Leads Not Entered', aleads: 'All Leads' };
 const avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null);
 function tbl(head, rows, foot) {
   return '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>' + head.map((h, i) =>
@@ -643,7 +688,8 @@ function tbl(head, rows, foot) {
     '</tbody></table></div>';
 }
 function showAD(v) {
-  VIEW = v; side(false); document.getElementById('title').textContent = AD_TITLES[v] || 'Owner Dashboard';
+  if (PV.includes(v)) return showPlan(v);
+  VIEW = v; side(false); document.getElementById('title').textContent = v === 'adash' ? (isRA() ? D.region + ' Admin Dashboard' : 'Owner Dashboard') : AD_TITLES[v];
   document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
   const X = adLists(), el = document.getElementById('view');
   const periodBar = '<div class="chips">' + ['Today', 'This Week', 'This Month', 'Last Month', 'All Time'].map(p =>
@@ -672,7 +718,7 @@ function showAD(v) {
 function adCard(l) {
   const ov = l.pl && officeH(l.pl, D.now) > 0;
   const tag = l.st === 'WON' ? '<span class="tag t-won">ORDER ' + rs(l.val) + '</span>' : l.st === 'LOST' ? '<span class="tag t-lost">' + (l.qual === 'NQ' ? 'NOT QUALIFIED' : 'LOST BY SO') + '</span>'
-    : '<span class="tag ' + (ov ? 't-over' : 't-up') + '">' + esc(l.stText) + (ov ? ' · OVERDUE' : '') + '</span>';
+    : '<span class="tag ' + (ov ? 't-over' : 't-up') + '">' + esc(l.stText) + (ov ? ' · OVERDUE' : '') + '</span>' + (l.pool ? ' <span class="tag t-pool">POOL</span>' : '');
   const ph = String(l.phone || '').replace(/\D/g, '').slice(-10);
   return '<div class="lead" style="--lc:' + (ov ? '#e5484d' : l.st === 'WON' ? '#1e9e6a' : l.st === 'LOST' ? '#9aa3b5' : '#2f6fde') + '" data-s="' +
     esc([l.id, l.party, l.city, l.phone, l.sc, l.so].join(' ').toLowerCase()) + '"><div class="lhead"><div><b>' + esc(l.party) + '</b><div class="sub">' + esc(l.id) + ' · ' +
@@ -711,11 +757,15 @@ function adDash(X) {
     ['Lead → Order %', pc(conv, inP.length), 'MECA: ' + pc(X.ord.length, calls), '#d98a00', ''],
     ['SC Response Time', rt == null ? '—' : rt + 'h', 'Ad received → SC entry (office h)', '#7c5cff', ''],
   ];
+  if (isRA()) { for (let i = K.length - 1; i >= 0; i--) if (/^(Ad Leads|Entered by SC|Not Entered|SC Response)/.test(K[i][0])) K.splice(i, 1);
+    const pool = L.filter(l => l.pool && (l.st === 'SO_MEET' || l.st === 'SO_FU')).length, today = beatDay(dayN(D.now));
+    K.unshift(['In ' + D.pool + ' Pool', pool, 'Not yet given to an SO', pool ? '#7c5cff' : '#1e9e6a', 'plan'],
+      ['Beat Today', today.length, today.filter(x => x.done).length + ' visited · ' + today.filter(x => !x.done).length + ' pending', '#0e7c86', 'beat']); }
   const kp = '<div class="kgrid">' + K.map(k => '<div class="kpi" style="--c:' + k[3] + '" ' + (k[4] ? 'onclick="showAD(\'' + k[4] + '\')"' : '') + '><div class="t">' + k[0] +
     '</div><div class="v">' + k[1] + '</div><div class="s">' + esc(k[2]) + '</div></div>').join('') + '</div>';
   // funnel
-  const F = [['Ad Leads', ad.length, '#1877f2'], ['Entered by SC', entered, '#2f6fde'], ['Qualified → SO', Q.length, '#1e9e6a'],
-    ['Team Meet Done', inP.filter(l => l.meets > 0).length, '#14a3a0'], ['Ordered', conv, '#f0a020']];
+  const F = (isRA() ? [] : [['Ad Leads', ad.length, '#1877f2'], ['Entered by SC', entered, '#2f6fde']]).concat([['Qualified → SO', Q.length, '#1e9e6a'],
+    ['Team Meet Done', inP.filter(l => l.meets > 0).length, '#14a3a0'], ['Ordered', conv, '#f0a020']]);
   const mx = Math.max(1, ...F.map(f => f[1]));
   const fun = '<div class="card funnel"><h3>🔻 Funnel — ' + PERIOD + '</h3>' + F.map((f, i) => '<div class="row"><div class="lbl">' + f[0] + '</div><div class="bar"><i style="width:' +
     (f[1] / mx * 100) + '%;background:' + f[2] + '"></i></div><div class="n">' + f[1] + (i ? ' <span class="small">(' + pc(f[1], F[i - 1][1]) + ')</span>' : '') + '</div></div>').join('') + '</div>';
@@ -742,7 +792,8 @@ function adDash(X) {
   const scT = '<div class="card"><h3>📞 Sales Coordinators — ' + PERIOD + '</h3>' + tbl(['SC', 'Leads', 'Qualified → SO', 'Not Qual.', 'Call Again', 'Qual. %', 'Calls', 'Avg Response', 'Overdue'], scRows) + '</div>';
   // SO table
   const soRows = X.so.map(so => {
-    const ev = X.hP.filter(h => h[3] === so && h[4] === 'SO'), rec = X.hP.filter(h => h[5] === 'HAND' && h[13] === so).length;
+    const ev = X.hP.filter(h => h[3] === so && h[4] === 'SO'), rec = X.hP.filter(h => h[5] === 'HAND' && h[13] === so).length +
+      (D.assignLog || []).filter(a => a.to === so && a.from !== so && inR(a.ts, X.r)).length;
     const o = X.ord.filter(h => h[3] === so), open = L.filter(l => l.so === so && (l.st === 'SO_MEET' || l.st === 'SO_FU'));
     const ov = open.filter(l => l.pl && officeH(l.pl, D.now) > 0).length;
     return [esc(so), rec, ev.filter(h => h[14] === 1).length, ev.filter(h => h[8] === 1).length, ev.filter(h => h[9] === 1).length, ev.filter(h => h[2] === 4).length,
@@ -775,7 +826,165 @@ function adDash(X) {
     ['> 1 working day', B.filter(x => x >= 9).length]];
   const ageing = '<div class="card"><h3>⏳ Ad Leads Not Entered — Ageing (' + X.backlog.length + ')</h3>' + tbl(['Waiting (office hours)', 'Leads'], age) +
     (X.backlog.length ? '<button class="icon-btn" style="margin-top:10px" onclick="showAD(\'aad\')">Open list</button>' : '') + '</div>';
+  if (isRA()) return kp + fun + matrix + soT + beatToday() + reasons + trend;
   return kp + fun + matrix + scT + soT + '<div class="kgrid" style="grid-template-columns:1fr 1fr;margin-top:0">' + reasons + pf + '</div>' + trend + ageing;
+}
+
+// ---------- BEAT / ROUTE PLAN (assign leads to SOs, decide visit order) ----------
+const PLAN = { sel: [], f: 'pool', day: null, bday: null, rday: null };
+const isPoolName = n => !!(D && D.assignTo && D.assignTo.some(t => t.pool && t.name === n));
+const SOnames = () => (D.assignTo || []).filter(t => !t.pool).map(t => t.name);
+const planLeads = () => D.plan || D.leads, planLogA = () => D.planLog || D.assignLog || [];
+const pLead = id => planLeads().find(l => l.id === id) || lead(id);
+function planScope() {
+  const names = new Set((D.assignTo || []).map(t => t.name));
+  return planLeads().filter(l => (l.st === 'SO_MEET' || l.st === 'SO_FU') && (D.role === 'ADMIN' || names.has(l.so) || l.so === D.me));
+}
+// latest plan per lead (from assignments) → [{id, to, visitAt, route, by, ts}]
+function latestPlans() { const m = {}; planLogA().forEach(a => { if (!m[a.id] || a.ts >= m[a.id].ts) m[a.id] = a; }); return Object.values(m); }
+const visitedOn = (id, day, who) => D.planVisits ? D.planVisits.some(x => x[1] === id && dayN(x[0]) === day && (!who || x[2] === who))
+  : D.hist.some(h => h[1] === id && h[4] === 'SO' && dayN(h[0]) === day && (!who || h[3] === who));
+function beatDay(day, who) {
+  return latestPlans().filter(a => a.visitAt && dayN(a.visitAt) === day && !isPoolName(a.to) && (!who || a.to === who))
+    .map(a => Object.assign({}, a, { l: pLead(a.id), done: visitedOn(a.id, day, a.to) }))
+    .sort((x, y) => (Number(x.route) || 99) - (Number(y.route) || 99) || (x.visitAt - y.visitAt));
+}
+function routeFor(so, day) { return beatDay(day, so); }
+const stopTxt = l => [l.party, l.city].filter(Boolean).join(', ');
+const mapsUrl = stops => 'https://www.google.com/maps/dir//' + stops.map(l => encodeURIComponent(stopTxt(l))).join('/');
+const dayISO = d => new Date(d * DAY).toISOString().slice(0, 10);
+const isoDay = v => { const m = String(v || '').match(/(\d+)-(\d+)-(\d+)/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : dayN(D.now); };
+const nextWorkDay = d => { d++; while (isSun(d)) d++; return d; };
+const dayLbl = d => fD(d * DAY - IST + 12 * 3600e3) + (d === dayN(D.now) ? ' (Today)' : '');
+function dayChips(cur, fn) {
+  const t = dayN(D.now), n1 = nextWorkDay(t), n2 = nextWorkDay(n1);
+  return '<div class="chips">' + [[t, 'Today'], [n1, isSun(t + 1) ? 'Next working day' : 'Tomorrow'], [n2, fD(n2 * DAY - IST + 12 * 3600e3).replace(/ \d{4}$/, '')]].map(x =>
+    '<button class="chipbtn' + (x[0] === cur ? ' on' : '') + '" onclick="' + fn + '(' + x[0] + ')">' + x[1] + '</button>').join('') +
+    '<input type="date" value="' + dayISO(cur) + '" onchange="' + fn + '(isoDay(this.value))" style="width:auto;padding:6px 10px;border-radius:20px"></div>';
+}
+function setBday(d) { PLAN.bday = d; showPlan('beat'); }
+function setRday(d) { PLAN.rday = d; showPlan('route'); }
+function setPF(f) { PLAN.f = f; keepForm(() => showPlan('plan')); }
+
+function showPlan(v) {
+  if ((v === 'plan' || v === 'beat') && !canPlan()) v = isAD() ? 'adash' : 'route';
+  if (v === 'adash') return showAD(v);
+  VIEW = v; side(false);
+  document.querySelectorAll('.nav[data-v]').forEach(n => n.classList.toggle('on', n.dataset.v === v));
+  const el = document.getElementById('view');
+  if (v === 'route') {
+    const day = PLAN.rday || dayN(D.now), R = routeFor(D.me, day);
+    document.getElementById('title').textContent = 'My Route';
+    const ids = new Set(R.map(r => r.id));
+    const other = D.leads.filter(l => l.mine && l.pl && dayN(l.pl) === day && !ids.has(l.id) && (l.st === 'SO_MEET' || l.st === 'SO_FU')).sort((a, b) => a.pl - b.pl);
+    el.innerHTML = dayChips(day, 'setRday') +
+      '<div class="card" style="margin-top:0"><h3>🗺 Route plan — ' + dayLbl(day) + ' · ' + R.length + ' stop(s), ' + R.filter(r => r.done).length + ' visited</h3>' +
+      (R.length ? R.map((r, i) => stopRow(r, i)).join('') + '<a class="mapbtn" target="_blank" href="' + mapsUrl(R.filter(r => !r.done).map(r => r.l)) + '">🧭 Open remaining route in Google Maps</a>'
+        : '<div class="small">No beat plan for this day yet.' + (canPlan() ? ' Plan it from <b>' + esc(D.pool || 'Pool') + ' &amp; Assign</b>.' : ' Your admin will assign your route.') + '</div>') + '</div>' +
+      '<div class="small" style="margin:14px 0 8px">Route leads (in order) — tap Update after each visit</div><div id="cards">' +
+      R.map(r => routeCard(r)).join('') + (other.length ? '<div class="small" style="margin:14px 0 8px">Also due this day (not in route)</div>' + other.map(card).join('') : '') +
+      (!R.length && !other.length ? '<div class="empty">Nothing planned 🎉</div>' : '') + '</div>';
+    return;
+  }
+  if (v === 'beat') {
+    const day = PLAN.bday || dayN(D.now);
+    document.getElementById('title').textContent = 'Beat Board';
+    const sos = [...new Set(SOnames().concat(D.role === 'ADMIN' ? latestPlans().map(a => a.to).filter(n => !isPoolName(n)) : []))];
+    const cols = sos.map(so => { const R = routeFor(so, day), dn = R.filter(r => r.done).length;
+      const open = planLeads().filter(l => l.so === so && (l.st === 'SO_MEET' || l.st === 'SO_FU')).length;
+      return '<div class="card"><h3>🤝 ' + esc(so) + ' <span class="small">· ' + R.length + ' planned · <b style="color:#1e9e6a">' + dn + ' visited</b> · <b style="color:' +
+        (R.length - dn ? '#e5484d' : '#1e9e6a') + '">' + (R.length - dn) + ' pending</b> · ' + open + ' open leads</span></h3>' +
+        (R.length ? R.map((r, i) => stopRow(r, i)).join('') + '<a class="mapbtn" target="_blank" href="' + mapsUrl(R.map(r => r.l)) + '">🧭 Route in Google Maps</a>'
+          : '<div class="small">No visits planned.</div>') + '</div>'; }).join('');
+    el.innerHTML = dayChips(day, 'setBday') + '<div class="small" style="margin:-4px 0 12px">Who visits which shop, in which order — ✓ = SO updated the lead that day</div>' +
+      '<div class="beat">' + (cols || '<div class="empty">No Sales Officers in your region</div>') + '</div>';
+    return;
+  }
+  // ---- plan / assign ----
+  document.getElementById('title').textContent = 'Assign & Beat Plan';
+  const all = planScope(), pools = (D.assignTo || []).filter(t => t.pool).map(t => t.name);
+  const cnt = f => all.filter(f).length;
+  const filters = [['pool', '📥 Not assigned (' + pools.join(', ') + ')', l => pools.includes(l.so)], ['all', 'All open (pool + all SOs)', () => true]]
+    .concat(SOnames().map(n => ['so:' + n, n, l => l.so === n]));
+  const cur = filters.find(f => f[0] === PLAN.f) || filters[0];
+  const rows = all.filter(cur[2]).sort((a, b) => (a.pl || 9e15) - (b.pl || 9e15));
+  PLAN.sel = PLAN.sel.filter(id => all.some(l => l.id === id));
+  const t0 = dayN(D.now), dflt = minOf(D.now) > 17 * 60 || isSun(t0) ? nextWorkDay(t0) : t0;
+  el.innerHTML = '<div class="plbar"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b id="selCnt">' + PLAN.sel.length +
+    ' selected</b><span class="small">Tick leads in the order you want them visited — tick order = route order</span><span style="flex:1"></span>' +
+    '<button class="icon-btn" onclick="PLAN.sel=[];keepForm(()=>showPlan(\'plan\'))">Clear</button></div>' +
+    '<div class="plgrid">' +
+    '<div><label>Visit date</label><input type="date" id="pDay" value="' + dayISO(dflt) + '"></div>' +
+    '<div><label>First visit time</label><input type="time" id="pTime" value="10:30"></div>' +
+    '<div><label>Minutes per stop</label><input type="number" id="pGap" value="45" min="0" step="5"></div>' +
+    '<div><label>Route starts at No.</label><input type="number" id="pR0" value="1" min="1"></div>' +
+    '<div><label>Note (optional)</label><input id="pNote" placeholder="e.g. Karol Bagh beat"></div></div>' +
+    '<label style="margin-top:14px">Assign selected leads to</label><div class="sobtns">' +
+    D.assignTo.filter(t => !t.pool).map(t => '<button class="sobtn" onclick="doAssign(\'' + esc(t.name).replace(/'/g, "\\'") + '\')">🤝 ' + esc(t.name) +
+      (t.name === D.me ? ' (me)' : '') + '<span>' + planLeads().filter(l => l.so === t.name && (l.st === 'SO_MEET' || l.st === 'SO_FU')).length + ' open</span></button>').join('') +
+    D.assignTo.filter(t => t.pool).map(t => '<button class="sobtn pool" onclick="doAssign(\'' + esc(t.name).replace(/'/g, "\\'") + '\')">↩ Back to ' + esc(t.name) + ' pool</button>').join('') +
+    '</div><div class="small" style="margin-top:6px">Tap the Sales Officer\'s name to assign + save the beat plan. Leave visit date empty to only re-assign (no route).</div></div>' +
+    '<div class="chips">' + filters.map(f => '<button class="chipbtn' + (f[0] === cur[0] ? ' on' : '') + '" onclick="setPF(\'' + esc(f[0]).replace(/'/g, "\\'") + '\')">' +
+      esc(f[1]) + ' (' + cnt(f[2]) + ')</button>').join('') + '</div>' +
+    '<input class="search" id="q" placeholder="Search party, lead ID, phone, city, SO…" oninput="filterCards()">' +
+    '<div id="cards">' + (rows.length ? rows.map(pickCard).join('') : '<div class="empty">No open leads here 🎉</div>') + '</div>';
+}
+function stopRow(r, i) {
+  const late = !r.done && r.visitAt && officeH(r.visitAt, D.now) > 0;
+  return '<div class="stop ' + (r.done ? 'done' : late ? 'miss' : '') + '"><div class="n">' + (r.done ? '✓' : (r.route || i + 1)) + '</div><div style="flex:1;min-width:0"><b>' +
+    esc(r.l.party) + '</b><div class="small">' + esc(r.id) + ' · ' + esc(r.l.city || '') + ' · ' + fDT(r.visitAt) + (r.by ? ' · by ' + esc(r.by) : '') + '</div></div>' +
+    '<span class="tag ' + (r.done ? 't-won">VISITED' : late ? 't-over">LATE' : 't-up">PLANNED') + '</span></div>';
+}
+function routeCard(r) {
+  return '<div style="display:flex;align-items:flex-start;gap:6px"><span class="selno" style="margin-top:12px">' + (r.done ? '✓' : (r.route || '•')) + '</span><div style="flex:1">' +
+    card(lead(r.id)) + '</div></div>';
+}
+function pickCard(l) {
+  const i = PLAN.sel.indexOf(l.id), on = i >= 0, ph = String(l.phone || '').replace(/\D/g, '').slice(-10);
+  const ov = l.pl && officeH(l.pl, D.now) > 0;
+  return '<div class="lead' + (on ? ' sel' : '') + '" style="--lc:' + (l.pool ? '#7c5cff' : ov ? '#e5484d' : '#2f6fde') + '" data-s="' +
+    esc([l.id, l.party, l.city, l.phone, l.so, l.sc].join(' ').toLowerCase()) + '"><label class="pick" style="margin:0;color:inherit;font-size:14px">' +
+    '<input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="togSel(\'' + esc(l.id) + '\')">' + (on ? '<span class="selno">' + (i + 1) + '</span>' : '') +
+    '<div style="flex:1"><div class="lhead"><div><b>' + esc(l.party) + '</b><div class="sub">' + esc(l.id) + ' · ' + esc(l.city || '') + (l.sc ? ' · SC ' + esc(l.sc) : '') + '</div></div>' +
+    (isPoolName(l.so) ? '<span class="tag t-pool">POOL</span>' : '<span class="tag t-up">' + esc(l.so) + '</span>') + '</div>' +
+    '<div class="lmeta"><span>Stage <b>' + esc(l.stText || '') + '</b></span>' + (l.pl ? '<span>Planned <b style="color:' + (ov ? '#e5484d' : 'inherit') + '">' + fDT(l.pl) + '</b></span>' : '') +
+    (l.visitAt ? '<span class="tag t-route">Route #' + esc(l.route || '–') + ' · ' + fDT(l.visitAt) + '</span>' : '') + '</div></div></label>' +
+    '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 Call</a>' : '') + (D.leads.some(x => x.id === l.id) ? '<button onclick="openLead(\'' + esc(l.id) + '\')">' +
+    (isAD() ? 'Details' : '✏️ Update') + '</button>' : '') + '</div></div>';
+}
+const PF = ['pDay', 'pTime', 'pGap', 'pR0', 'pNote', 'q'];
+function keepForm(fn) { const v = {}; PF.forEach(k => { const e = document.getElementById(k); if (e) v[k] = e.value; });
+  const y = window.scrollY; fn(); PF.forEach(k => { const e = document.getElementById(k); if (e && v[k] != null) e.value = v[k]; });
+  if (v.q) filterCards(); window.scrollTo(0, y); }
+function togSel(id) { const i = PLAN.sel.indexOf(id); if (i >= 0) PLAN.sel.splice(i, 1); else PLAN.sel.push(id); keepForm(() => showPlan('plan')); }
+function doAssign(to) {
+  if (!PLAN.sel.length) return toast('First tick the lead(s) to assign', true);
+  const dv = document.getElementById('pDay').value, tm = document.getElementById('pTime').value || '10:30';
+  const gap = Math.max(0, Number(document.getElementById('pGap').value) || 0), r0 = Number(document.getElementById('pR0').value) || 1;
+  const pool = isPoolName(to);
+  if (pool && !confirm('Send ' + PLAN.sel.length + ' lead(s) back to ' + to + ' (unassigned)?')) return;
+  let visits = [];
+  if (dv && !pool) {
+    const base = istMs(dv + 'T' + tm);
+    if (isSun(dayN(base))) return toast('Sunday is off — choose another visit date', true);
+    visits = PLAN.sel.map((_, i) => base + i * gap * 6e4);
+    const last = visits[visits.length - 1];
+    if (minOf(last) > D.office.END * 60 && !confirm('Last visit goes past ' + D.office.END + ':00 (office close). Save anyway?')) return;
+  }
+  const n = PLAN.sel.length;
+  busy(true, 'Assigning ' + n + ' lead(s) to ' + to + '…');
+  run('soAssign', [TOKEN, { ids: PLAN.sel.slice(), to: to, visits: visits, route0: visits.length ? r0 : 0, note: document.getElementById('pNote').value }], txt => {
+    D = JSON.parse(txt); busy(false); PLAN.sel = []; toast('✅ ' + n + ' lead(s) assigned to ' + to + (visits.length ? ' · beat plan saved' : ''));
+    if (visits.length) { PLAN.bday = dayN(visits[0]); VIEW = 'beat'; } renderAll(); });
+}
+function beatToday() {
+  const day = dayN(D.now), sos = SOnames();
+  if (!sos.length) return '';
+  return '<div class="card"><h3>🗓 Beat Today — ' + dayLbl(day) + '</h3>' + tbl(['SO', 'Planned', 'Visited', 'Pending', 'Open leads'], sos.map(so => {
+    const R = routeFor(so, day), dn = R.filter(r => r.done).length;
+    return [esc(so), R.length, '<b style="color:#1e9e6a">' + dn + '</b>', R.length - dn ? '<b style="color:#e5484d">' + (R.length - dn) + '</b>' : '0',
+      planLeads().filter(l => l.so === so && (l.st === 'SO_MEET' || l.st === 'SO_FU')).length]; })) +
+    '<button class="icon-btn" style="margin-top:10px" onclick="showPlan(\'beat\')">Open Beat Board</button></div>';
 }
 
 // ---------- nav ----------
