@@ -339,13 +339,14 @@ const phOf = l => { const d = String(l.phone || '').replace(/\D/g, '').slice(-10
   if (d.length === 10) return d; const m = String([l.party, l.city, l.person].join(' ')).match(/(?:\+?91[\s-]?)?([6-9]\d{9})/); return m ? m[1] : d; };
 const isRA = () => D && D.role === 'RADMIN';
 const PV = ['plan', 'beat', 'route'];
+const vaEdit = () => !!(D && D.viewAs && D.role === 'SO' && ADMIN_D); // admin filling Step 3/4 for an SO
 const canPlan = () => !!(D && D.assignTo && D.assignTo.length && !D.viewAs);
 function renderAll() {
   const va = !!(D && D.viewAs);
   document.getElementById('viewBanner').classList.toggle('hide', !va);
   document.getElementById('navBack').classList.toggle('hide', !va);
   if (va) document.getElementById('viewBannerTxt').textContent = '👁 Viewing as ' + D.me + ' (' + (D.role === 'SC' ? 'Sales Coordinator' : 'Sales Officer') +
-    ') — exactly what they see · read-only';
+    ') — exactly what they see' + (vaEdit() ? ' · you can fill Step 3 / Step 4 for ' + D.me + ' with ✏️ Update' : ' · read-only');
   document.getElementById('meRole').textContent = isRA() ? D.region + ' Admin' : isAD() ? 'Admin · Owner' : isSC() ? 'Sales Coordinator' :
     'Sales Officer' + (D.region ? ' · ' + D.region : '');
   document.getElementById('navAad').classList.toggle('hide', isRA());
@@ -445,7 +446,7 @@ function card(l) {
     '<span>Meets <b>' + (l.meets || 0) + '</b></span><span>Visits <b>' + (l.visits || 0) + '</b></span><span>Samples <b>' + (l.samples || 0) + '</b></span>' +
     (l.orders ? '<span>Orders <b>' + l.orders + ' · ' + rs(l.val) + '</b></span>' : '') + '</div>' +
     '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 ' + ph + '</a><a class="wa" href="https://wa.me/91' + ph + '" target="_blank">💬 WhatsApp</a>' : '') +
-    '<button class="upd" onclick="openLead(\'' + esc(l.id) + '\')">' + (D.viewAs ? '👁 View' : '✏️ Update') + '</button></div></div>';
+    '<button class="upd" onclick="openLead(\'' + esc(l.id) + '\')">' + (D.viewAs && !vaEdit() ? '👁 View' : '✏️ Update') + '</button></div></div>';
 }
 function histCard(h, v) {
   const l = lead(h[1]);
@@ -460,7 +461,7 @@ function histCard(h, v) {
 
 // ---------- drawer ----------
 const scCanUpd = l => !!(D.scOpts && !D.viewAs && (l.st === 'SC' || l.st === 'LOST'));
-function openLead(id) { CUR = lead(id); const ro = (isSC() && !scCanUpd(CUR)) || isAD() || (D && D.viewAs); DTAB = ro ? 'det' : 'upd';
+function openLead(id) { CUR = lead(id); const ro = (isSC() && !scCanUpd(CUR)) || isAD() || (D && D.viewAs && !vaEdit()); DTAB = ro ? 'det' : 'upd';
   document.querySelector('.dtab[data-t=upd]').style.display = ro ? 'none' : '';
   document.querySelector('.dtab[data-t=his]').style.display = isAD() ? 'none' : '';
   if (isSC()) F = { status: '', so: '', mode: '', meet: '', next: '', lost: '', remarks: '' }; else F = { type: CUR.st === 'SO_FU' ? 'Follow-up' : 'Team Meet', mode: (D.opts.MODE || []).includes(CUR.mode) ? CUR.mode : '', visit: false, sample: false, shopPhoto: null, samplePhoto: null, location: '' };
@@ -480,9 +481,7 @@ function drawTab() {
       ['Handed to SO', fDT(l.ho)], ['Meeting mode', l.mode], ['Last result', l.soLast || l.meetRes], ['Orders', l.orders ? l.orders + ' · ' + rs(l.val) : '—'],
       ['Lost reason', l.lost], ['Last remarks', l.rem]].filter(x => x[1]);
     b.innerHTML = '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
-      (l.shop ? '<a class="ph" href="' + esc(l.shop) + '" target="_blank">📷 Last shop photo</a> ' : '') + (l.samplePh ? '<a class="ph" href="' + esc(l.samplePh) + '" target="_blank">📦 Last sample photo</a>' : '') +
-      (D.labels[l.id] ? '<div class="small" style="margin-top:14px"><a href="' + esc(D.formBase.F3 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 3 Team Meet Form</a> · ' +
-        '<a href="' + esc(D.formBase.F4 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 4 Follow up Form</a></div>' : '');
+      (l.shop ? '<a class="ph" href="' + esc(l.shop) + '" target="_blank">📷 Last shop photo</a> ' : '') + (l.samplePh ? '<a class="ph" href="' + esc(l.samplePh) + '" target="_blank">📦 Last sample photo</a>' : '');
     return;
   }
   if (DTAB === 'his') {
@@ -609,7 +608,8 @@ function save() {
   const p = { leadId: CUR.id, type: F.type, mode: F.type === 'Team Meet' ? F.mode : '', result: F.result, next: istMs(F.next), newMeet: istMs(F.newMeet), orderDate: istMs(F.orderDate),
     orderValue: F.orderValue, orderDetails: F.orderDetails || '', lost: F.lost || '', remarks: F.remarks || '', visit: !!F.visit,
     shopPhoto: F.visit ? F.shopPhoto : null, sample: !!F.sample, sampleDetails: F.sampleDetails || '', samplePhoto: F.sample ? F.samplePhoto : null, location: F.location || '' };
-  run('soSubmit', [TOKEN, p], txt => { D = JSON.parse(txt); busy(false); closeDrawer(); renderAll(); toast('✅ Update saved for ' + CUR.party); },
+  if (vaEdit()) p.as = D.me;
+  run('soSubmit', [TOKEN, p], txt => { D = JSON.parse(txt); busy(false); closeDrawer(); renderAll(); toast('✅ Update saved for ' + CUR.party + (p.as ? ' (as ' + p.as + ')' : '')); },
     e => { btn.disabled = false; btn.textContent = F.type === 'Team Meet' ? 'Save Team Meet (Step 3)' : 'Save Follow-up (Step 4)'; err(e.message || String(e)); });
 }
 
