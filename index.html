@@ -459,10 +459,11 @@ function histCard(h, v) {
 }
 
 // ---------- drawer ----------
-function openLead(id) { const ro = isSC() || isAD() || (D && D.viewAs); CUR = lead(id); DTAB = ro ? 'det' : 'upd';
+const scCanUpd = l => !!(D.scOpts && !D.viewAs && (l.st === 'SC' || l.st === 'LOST'));
+function openLead(id) { CUR = lead(id); const ro = (isSC() && !scCanUpd(CUR)) || isAD() || (D && D.viewAs); DTAB = ro ? 'det' : 'upd';
   document.querySelector('.dtab[data-t=upd]').style.display = ro ? 'none' : '';
   document.querySelector('.dtab[data-t=his]').style.display = isAD() ? 'none' : '';
-  F = { type: CUR.st === 'SO_FU' ? 'Follow-up' : 'Team Meet', mode: (D.opts.MODE || []).includes(CUR.mode) ? CUR.mode : '', visit: false, sample: false, shopPhoto: null, samplePhoto: null, location: '' };
+  if (isSC()) F = { status: '', so: '', mode: '', meet: '', next: '', lost: '', remarks: '' }; else F = { type: CUR.st === 'SO_FU' ? 'Follow-up' : 'Team Meet', mode: (D.opts.MODE || []).includes(CUR.mode) ? CUR.mode : '', visit: false, sample: false, shopPhoto: null, samplePhoto: null, location: '' };
   document.getElementById('dTitle').textContent = CUR.party;
   document.getElementById('dSub').textContent = CUR.id + ' · ' + (CUR.city || '') + ' · ' + (CUR.stText || '');
   document.getElementById('drawer').classList.add('on'); drawTab(); }
@@ -494,6 +495,7 @@ function drawTab() {
       : '<div class="empty">No history yet</div>';
     return;
   }
+  if (isSC()) return scForm(b, l);
   // update form
   const TM = F.type === 'Team Meet', opts = TM ? D.opts.MEET : D.opts.FU, rc = TM ? '#0e7c86' : '#2f6fde';
   const pl = l.pl ? fDT(l.pl) : '—';
@@ -520,6 +522,44 @@ function drawTab() {
       '" oninput="F.sampleDetails=this.value">' + photoBox('samplePhoto', '📦 Take sample photo *') : '')) +
     '<label>Remarks</label><textarea id="fRem" rows="3" placeholder="' + (TM ? 'What was discussed in the meet? Next step?' : 'What did the party say? Next step?') + '" oninput="F.remarks=this.value">' + esc(F.remarks || '') + '</textarea>' +
     '<div class="formerr" id="ferr"></div><button class="primary" id="saveBtn" style="background:' + rc + '" onclick="save()">' + (TM ? 'Save Team Meet (Step 3)' : 'Save Follow-up (Step 4)') + '</button>';
+}
+// ---------- Step 2 · SC Coordination (portal form, same as Step 2 Google Form) ----------
+function scForm(b, l) {
+  const O = D.scOpts, out = O.OUT[F.status], rc = '#7c5cff';
+  const sel = (arr, cur, fn) => '<option value="">— Select —</option>' + arr.map(o => '<option' + (cur === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
+  const MODE_TXT = { 'Teams / Zoom Meet': ['💻 Online meeting', 'Teams / Zoom / Google Meet'], 'Phone Call with SO': ['📞 Phone call with SO', 'SO will talk on phone'],
+    'Office / Field Visit': ['🏪 At the party\'s shop', 'SO will visit his shop / office'] };
+  b.innerHTML = '<div class="stephd" style="background:' + rc + ';margin-top:0"><b>📞 Step 2 · SC Coordination Form</b><div class="sub">Fill after every call / WhatsApp with the party · ' +
+      'Your calls so far ' + ((l.sca || 0) + 1) + (l.pl ? ' · Planned ' + fDT(l.pl) : '') + '</div></div>' +
+    '<label>Call Status <span class="req">*</span></label><div class="ropts" style="--rc:' + rc + '">' + O.STATUS.map(o =>
+      '<div class="ropt' + (F.status === o ? ' on' : '') + '" onclick="F.status=this.dataset.v;drawTab()" data-v="' + esc(o) + '"><i></i>' + esc(o) + '</div>').join('') + '</div>' +
+    (out === 'FU' ? '<div class="box" style="margin-top:12px"><b>📅 Next Coordination Plan</b><label>Next call date &amp; time <span class="req">*</span></label>' +
+        '<input type="datetime-local" value="' + esc(F.next) + '" onchange="F.next=this.value"></div>' : '') +
+    (out === 'HAND' ? '<div class="box" style="margin-top:12px"><b>🤝 Hand-off to Sales Officer</b>' +
+        '<label>Assign Sales Officer <span class="req">*</span></label><select onchange="F.so=this.value">' + sel(O.SO, F.so) + '</select>' +
+        '<label>Team Meet date &amp; time</label><input type="datetime-local" value="' + esc(F.meet) + '" onchange="F.meet=this.value">' +
+        '<label>Meeting Mode <span class="req">*</span></label><div class="ropts" style="--rc:#0e7c86">' + O.MODE.map(m => { const t = MODE_TXT[m] || [m, ''];
+          return '<div class="ropt' + (F.mode === m ? ' on' : '') + '" onclick="F.mode=this.dataset.v;drawTab()" data-v="' + esc(m) + '"><i></i><span>' + t[0] +
+            '<span class="small" style="display:block;font-weight:500">' + t[1] + '</span></span></div>'; }).join('') + '</div></div>' : '') +
+    (out === 'CLOSE' ? '<div class="box" style="margin-top:12px"><b>❌ Close Lead</b><label>Reason <span class="req">*</span></label><select onchange="F.lost=this.value">' +
+        sel(O.LOST, F.lost) + '</select></div>' : '') +
+    '<label>Remarks</label><textarea rows="3" placeholder="What did the party say?" oninput="F.remarks=this.value">' + esc(F.remarks) + '</textarea>' +
+    '<div class="formerr" id="ferr"></div><button class="primary" id="saveBtn" style="background:' + rc + '" onclick="scSave()">Save Coordination (Step 2)</button>';
+}
+function scSave() {
+  const err = m => { const e = document.getElementById('ferr'); e.textContent = m; e.style.display = 'block'; e.scrollIntoView({ block: 'center' }); };
+  const out = D.scOpts.OUT[F.status];
+  if (!out) return err('Please select Call Status');
+  if (out === 'FU' && !F.next) return err('Please set the next call date & time');
+  if (out === 'FU' && istMs(F.next) < Date.now() - 6e4) return err('Next call date & time is in the past');
+  if (out === 'HAND' && !F.so) return err('Please select the Sales Officer');
+  if (out === 'HAND' && !F.mode) return err('Please select the Meeting Mode');
+  if (out === 'CLOSE' && !F.lost) return err('Please select the reason');
+  const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.textContent = 'Saving…';
+  busy(true, 'Saving Step 2…');
+  run('scSubmit', [TOKEN, { leadId: CUR.id, status: F.status, so: F.so, mode: F.mode, meet: istMs(F.meet), next: istMs(F.next), lost: F.lost, remarks: F.remarks }], txt => {
+    D = JSON.parse(txt); busy(false); closeDrawer(); toast('✅ Saved · ' + CUR.id + ' · ' + F.status); renderAll();
+  }, e => { busy(false); btn.disabled = false; btn.textContent = 'Save Coordination (Step 2)'; err(e.message || String(e)); });
 }
 function modeOpts() { const M = D.opts.MODE || ['Teams / Zoom Meet', 'Phone Call with SO', 'Office / Field Visit'];
   return [[M[0], '💻 Online meeting', 'Teams / Zoom / Google Meet video call'], [M[1], '📞 Phone call', 'Talked on phone'],
@@ -660,8 +700,7 @@ function scCard(l) {
     '<div class="lmeta"><span>Lead <b>' + fD(l.d) + '</b></span><span>My calls <b>' + ((l.sca || 0) + 1) + '</b></span>' +
     (l.qual === 'CA' && l.pl ? '<span>Next call <b>' + fDT(l.pl) + '</b></span>' : '') + (l.qual === 'NQ' && l.lost ? '<span>Reason <b>' + esc(l.lost) + '</b></span>' : '') + soInfo + '</div>' +
     '<div class="lact">' + (ph ? '<a href="tel:' + ph + '">📞 ' + ph + '</a><a class="wa" href="https://wa.me/91' + ph + '" target="_blank">💬 WhatsApp</a>' : '') +
-    (l.link ? '<a class="upd" style="background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0" href="' + esc(l.link) + '" target="_blank">📝 Step 2 Form</a>' : '') +
-    '<button onclick="openLead(\'' + esc(l.id) + '\')">Details</button></div></div>';
+    (scCanUpd(l) ? '<button class="upd" onclick="openLead(\'' + esc(l.id) + '\')">✏️ Update</button>' : '<button onclick="openLead(\'' + esc(l.id) + '\')">Details</button>') + '</div></div>';
 }
 function scDetails(l) {
   const kv = [['Contact', l.person], ['Phone', l.phone], ['City / Area', l.city], ['Source', l.src], ['Your last status', l.scLast],
@@ -670,8 +709,7 @@ function scDetails(l) {
   const so = l.qual === 'Q' ? [['Sales Officer', l.so], ['Handed over', fDT(l.ho)], ['Meeting mode', l.mode], ['SO stage', l.stText],
     ['Meets done', String(l.meets || 0)], ['Shop visits', String(l.visits || 0)], ['Samples', String(l.samples || 0)], ['SO last result', l.soLast || l.meetRes],
     ['Orders', l.orders ? l.orders + ' · ' + rs(l.val) : '—'], ['Lost reason (SO)', l.st === 'LOST' ? l.lost : '']].filter(x => x[1]) : [];
-  return (l.link ? '<a class="primary" style="display:block;text-align:center;text-decoration:none;margin:0 0 12px" href="' + esc(l.link) + '" target="_blank">📝 Update via Step 2 Form</a>' : '') +
-    '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
+  return '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
     (so.length ? '<h3 style="margin:16px 0 4px;font-size:14px">🤝 Sales Officer progress</h3><div class="box kv">' + so.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' : '') +
     (l.shop ? '<a class="ph" href="' + esc(l.shop) + '" target="_blank">📷 Shop photo</a> ' : '') + (l.samplePh ? '<a class="ph" href="' + esc(l.samplePh) + '" target="_blank">📦 Sample photo</a>' : '');
 }
