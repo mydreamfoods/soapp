@@ -472,8 +472,8 @@ function drawTab() {
       ['Lost reason', l.lost], ['Last remarks', l.rem]].filter(x => x[1]);
     b.innerHTML = '<div class="box kv">' + kv.map(x => '<span>' + x[0] + '</span><b>' + esc(x[1]) + '</b>').join('') + '</div>' +
       (l.shop ? '<a class="ph" href="' + esc(l.shop) + '" target="_blank">📷 Last shop photo</a> ' : '') + (l.samplePh ? '<a class="ph" href="' + esc(l.samplePh) + '" target="_blank">📦 Last sample photo</a>' : '') +
-      (D.labels[l.id] ? '<div class="small" style="margin-top:14px">Backup: <a href="' + esc(D.formBase.F3 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 3 Google Form</a> · ' +
-        '<a href="' + esc(D.formBase.F4 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 4 Google Form</a></div>' : '');
+      (D.labels[l.id] ? '<div class="small" style="margin-top:14px"><a href="' + esc(D.formBase.F3 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 3 Team Meet Form</a> · ' +
+        '<a href="' + esc(D.formBase.F4 + encodeURIComponent(D.labels[l.id])) + '" target="_blank">Step 4 Follow up Form</a></div>' : '');
     return;
   }
   if (DTAB === 'his') {
